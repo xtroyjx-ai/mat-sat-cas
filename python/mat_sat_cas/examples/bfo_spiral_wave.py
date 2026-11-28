@@ -24,9 +24,10 @@ docs/physics_dossier.yaml):
       * |J1(Ni-Ni)| = 19 meV, |J1(Fe-Ni)| = 9.5 meV: superexchange estimates, not DFT (derivation
         and uncertainty, about +-30%, in docs/physics_dossier.yaml). J(Ni-Ni) scales NiO's measured
         19 meV to BiFeO3's bond angle and length; J(Fe-Ni) is the geometric mean of the
-        sigma-path bond energies. A ferromagnetic Fe-Ni bond, Ni-Ni outweighing Fe-Ni, or
-        W(Fe,Ni) > (W(Fe,Fe) + W(Ni,Ni)) / 2 breaks the preconditions of the conflict clauses or
-        of the stiffness bound; check_model_preconditions() then refuses to run.
+        sigma-path bond energies. Any non-negative couplings run: if Ni-Ni outweighs Fe-Ni (no
+        species dominates), the oracle's clauses block more sites and pruning is weaker, but the
+        answers stay exact. Only a ferromagnetic (negative) coupling is refused, since the
+        AFM -> FM stiffness mapping needs W >= 0.
       * min_rho_rel per strain knob: placeholder exchange-stiffness floors, best read as a margin
         for long-range AFM order surviving dilution (bulk T_N ~ 640-650 K). They do NOT model
         cycloid unwinding: Gross et al. (2017) image an intact cycloid in BFO on DyScO3 at ~0.4%
@@ -43,11 +44,13 @@ d0 ions cuts the 4-long axis with 4 d0 + 4 Ni2+ + 8 Fe3+ (charge 16 + 8 + 24 = 4
 every gate. All periods are even, so the bond graph stays bipartite (needed for the AFM -> FM map).
 
 SOUND PRUNING IN C++: the trial phase phi = 0 bounds the stiffness from above,
-rho^(a) <= sum_{e || a} W_e Delta_e^2, and with W_ab <= (v_a + v_b) / 2 and two bonds per site and
-axis this gives rho^(a) / rho_bulk^(a) <= mean_i v(s_i) / W_FeFe for every axis a. That is an interval
-gate on a sublattice mean, so too-soft compositions are pruned mid-search without calling Python.
-check_model_preconditions() verifies every assumption of this argument (and of the oracle's
-conflict clauses) at startup and raises ValueError if new parameters break one.
+rho^(a) <= sum_{e || a} W_e Delta_e^2, and with W_ab <= (v_a + v_b) W_FeFe / 2 and two bonds per site
+and axis this gives rho^(a) / rho_bulk^(a) <= mean_i v(s_i) for every axis a. That is an interval gate
+on a sublattice mean, so too-soft compositions are pruned mid-search without calling Python.
+variational_weights() picks the smallest v it can that satisfies the inequality for any W, so the
+gate has no precondition on the couplings. The oracle's clauses need none either (see
+stiffest_completion_weights). check_model_preconditions() verifies the geometric assumptions at
+startup and raises ValueError if one fails.
 """
 
 from __future__ import annotations
@@ -162,6 +165,7 @@ def compute_helicity_modulus(
     bond_delta: np.ndarray,
     pair_weight: np.ndarray,
     n_spatial: int,
+    bond_weight: np.ndarray | None = None,
 ) -> np.ndarray:
     """
     Computes exact 3D spin-wave stiffness (helicity modulus) rho_s along crystal axes (a, b, c)
@@ -171,7 +175,7 @@ def compute_helicity_modulus(
     Non-decreasing in every W_e >= 0 (Rayleigh's Monotonicity Law: a minimum of functions that
     are each non-decreasing in W_e).
     """
-    w = pair_weight[chosen_spatial[bond_i], chosen_spatial[bond_j]]
+    w = pair_weight[chosen_spatial[bond_i], chosen_spatial[bond_j]] if bond_weight is None else bond_weight
 
     L = np.zeros((n_spatial, n_spatial), dtype=np.float64)
     np.add.at(L, (bond_i, bond_i), w)
@@ -201,20 +205,15 @@ def check_model_preconditions(pair_weight, bond_i, bond_j, bond_delta, n_spatial
     """
     Raises ValueError unless every assumption behind the sound pruning holds. Explicit checks
     rather than assert, which `python -O` strips.
-      * W finite, non-negative, symmetric            -> Rayleigh monotonicity applies
-      * W[Fe, :] >= W[k, :] for every species k       -> Mode B clause may leave Fe sites free
-      * W_ab <= (v_a + v_b) / 2 with v = diag(W)      -> variational stiffness gate
+      * W finite, non-negative, symmetric, W_FeFe > 0 -> Rayleigh monotonicity applies
       * every bond along exactly one lattice axis, two bond ends per site and axis, and no
         relaxation in the all-Fe reference           -> variational stiffness gate
+    No condition on the relative sizes of the couplings: see variational_weights and
+    stiffest_completion_weights.
     """
     W = pair_weight
-    if not np.all(np.isfinite(W)) or np.any(W < 0) or not np.array_equal(W, W.T):
-        raise ValueError("pair_weight must be finite, non-negative and exactly symmetric")
-    if not np.all(W[0, :][None, :] >= W):
-        raise ValueError("species 0 (Fe3+) must have the largest coupling to every species")
-    v = np.diag(W)
-    if not np.all(W <= 0.5 * (v[:, None] + v[None, :])):
-        raise ValueError("W_ab <= (W_aa + W_bb) / 2 fails; the variational stiffness gate needs another v")
+    if not np.all(np.isfinite(W)) or np.any(W < 0) or not np.array_equal(W, W.T) or not W[0, 0] > 0:
+        raise ValueError("pair_weight must be finite, non-negative, exactly symmetric, with W_FeFe > 0")
     for axis in range(3):
         along = np.abs(bond_delta[:, axis]) > 1e-9
         others = np.abs(np.delete(bond_delta, axis, axis=1)) > 1e-9
@@ -226,6 +225,63 @@ def check_model_preconditions(pair_weight, bond_i, bond_j, bond_delta, n_spatial
     c_bulk = W[0, 0] * np.sum(bond_delta ** 2, axis=0)
     if not np.allclose(rho_bulk, c_bulk, rtol=1e-12, atol=0.0):
         raise ValueError("the all-Fe reference relaxes; rho_bulk != unrelaxed energy")
+
+
+def variational_weights(pair_weight, reference=0):
+    """
+    Per-species v for the variational gate: v_a + v_b >= 2 W_ab / W_ref for every pair, as small as
+    this greedy pass gets it. Starts from v = diag(W) / W_ref (tight whenever W_ab <= (W_aa + W_bb) / 2,
+    which the geometric-mean superexchange rule always satisfies) and raises entries only where a
+    pair needs it, never the reference's own v = 1. Any v meeting the inequality gives a valid
+    (if looser) bound, so the result is checked rather than trusted.
+    """
+    W = np.asarray(pair_weight, dtype=np.float64) / pair_weight[reference, reference]
+    v = np.diag(W).copy()
+    n = len(v)
+    for _ in range(4 * n * n):
+        changed = False
+        for a in range(n):
+            for b in range(a, n):
+                deficit = 2.0 * W[a, b] - (v[a] + v[b])
+                if deficit <= 0.0:
+                    continue
+                changed = True
+                if a == reference:
+                    v[b] += deficit
+                elif b == reference:
+                    v[a] += deficit
+                else:
+                    v[a] += deficit / 2
+                    v[b] += deficit / 2
+        if not changed:
+            break
+    v = v * (1.0 + 1e-12)  # Rounding margin: a slightly larger v only loosens the bound
+    if not np.all(v[:, None] + v[None, :] >= 2.0 * W):
+        raise ValueError("internal error: variational weights do not satisfy v_a + v_b >= 2 W_ab")
+    return v
+
+
+def stiffest_completion_weights(chosen_spatial, open_sites, bond_i, bond_j, pair_weight):
+    """
+    Bond weights of the stiffest completion: bonds between fixed sites keep W of their species;
+    a bond with one open end gets the largest entry of the fixed end's row of W, one with two
+    open ends the largest entry of W. rho is non-decreasing in every W_e, so this bounds every
+    completion. Species on open sites are ignored.
+    """
+    row_max = pair_weight.max(axis=1)
+    oi, oj = open_sites[bond_i], open_sites[bond_j]
+    w = pair_weight[chosen_spatial[bond_i], chosen_spatial[bond_j]].copy()
+    w[oi & ~oj] = row_max[chosen_spatial[bond_j]][oi & ~oj]
+    w[~oi & oj] = row_max[chosen_spatial[bond_i]][~oi & oj]
+    w[oi & oj] = pair_weight.max()
+    return w
+
+
+def maximal_species(pair_weight):
+    """Species at least as strong as every species against every partner (a site holding one
+    never needs to be part of a clause). Fe3+ is the only one while it dominates."""
+    W = pair_weight
+    return np.array([bool(np.all(W[s][None, :] >= W)) for s in range(len(W))])
 
 
 # =====================================================================
@@ -254,7 +310,7 @@ def run(use_native: bool = True, max_solutions: int = 10, verbose: bool = True,
     b_supercell = Structure(lat, ["Fe"], [[0.5, 0.5, 0.5]]) * tuple(cell)
     n_spatial = len(b_supercell)  # 16 B-sites
 
-    # Species 0 MUST remain max-magnetic (Fe3+) so Rayleigh monotonicity clause extraction holds
+    # Species 0 (Fe3+) is the reference: stiffness is measured relative to undoped BiFeO3
     b_ions = [
         #              symbol  charge  Shannon(VI)r   S     is_mag
         msc.SpeciesDef("Fe3+", +3, {"r": 0.645, "spin": 2.5, "is_mag": 1.0}),  # 3d5 HS
@@ -269,8 +325,8 @@ def run(use_native: bool = True, max_solutions: int = 10, verbose: bool = True,
         raise ValueError("SpeciesDef spin values disagree with SPINS")
     pair_weight = PAIR_WEIGHT.copy()
 
-    # Upper-bound weight per species for the variational stiffness gate: v(s) / W_FeFe
-    v_bound = np.diag(pair_weight) / pair_weight[0, 0]
+    # Upper-bound weight per species for the variational stiffness gate (relative to W_FeFe)
+    v_bound = variational_weights(pair_weight)
     for sp, w in zip(b_ions, v_bound):
         props = dict(sp.props)  # nanobind returns a copy of the map: assign it back
         props["w_bound"] = float(w)
@@ -354,33 +410,29 @@ def run(use_native: bool = True, max_solutions: int = 10, verbose: bool = True,
         min_axis_stiffness = float(np.min(rho_rel))
         mode_counts["A" if min_axis_stiffness <= 1e-9 else "B" if min_axis_stiffness < req_rho_rel else "ok"] += 1
 
+        maximal = maximal_species(pair_weight)
+        block = [-cpp_topo.site_var(i, int(spatial_arr[i])) for i in range(n_spatial) if not maximal[spatial_arr[i]]]
+
         # Failure Mode A: 3D magnetic percolation severed along at least one crystal axis.
         # Blocking only the zero-coupling (d0) sites is sound only if they cut it on their own (a
-        # zero W between two magnetic species can cut too), so check the stiffest completion: d0
-        # sites kept, every other site Fe3+ (rho is monotone in every W and Fe3+ dominates)
+        # zero W between two magnetic species can cut too), so check their stiffest completion
         if min_axis_stiffness <= 1e-9:
             zero_row = np.all(pair_weight == 0.0, axis=1)
             d0_sites = [i for i in range(n_spatial) if zero_row[spatial_arr[i]]]
-            filled = np.where(zero_row[spatial_arr], spatial_arr, 0)
-            if d0_sites and float(np.min(compute_helicity_modulus(
-                    filled, bond_i, bond_j, bond_delta, pair_weight, n_spatial) / rho_bulk)) <= 1e-9:
-                return [-cpp_topo.site_var(i, int(spatial_arr[i])) for i in d0_sites]
-            # Otherwise this crystal is the stiffest completion of its non-Fe sites, so all of
-            # them are cut too; a cut is rejected whatever the strain knob says
-            culprits = [-cpp_topo.site_var(i, int(spatial_arr[i])) for i in range(n_spatial) if spatial_arr[i] != 0]
-            return culprits or [-cpp_topo.site_var(i, int(chosen_species[i])) for i in range(len(chosen_species))]
+            if d0_sites:
+                w = stiffest_completion_weights(spatial_arr, ~zero_row[spatial_arr], bond_i, bond_j, pair_weight)
+                if float(np.min(compute_helicity_modulus(spatial_arr, bond_i, bond_j, bond_delta, pair_weight,
+                                                         n_spatial, bond_weight=w) / rho_bulk)) <= 1e-9:
+                    return [-cpp_topo.site_var(i, int(spatial_arr[i])) for i in d0_sites]
+            # Otherwise this crystal is the stiffest completion of its sites not on a maximal
+            # species, so all of those completions are cut too; a cut is rejected whatever the
+            # strain knob says
+            return block or [-cpp_topo.site_var(i, int(chosen_species[i])) for i in range(len(chosen_species))]
 
-        # Failure Mode B: Percolating, but 3D arrangement too magnetically soft for this strain state
-        # Soundness: by Rayleigh's Monotonicity Law + Fe3+ dominance, altering any Fe3+ site can
-        # only lower W_ij and reduce rho_s further -> block only non-Fe3+ sites + strain knob!
+        # Failure Mode B: percolating, but too soft for this strain state. Same argument: every
+        # assignment that keeps the blocked sites is at most as stiff as this one
         if min_axis_stiffness < req_rho_rel:
-            culprits = [
-                -cpp_topo.site_var(i, int(spatial_arr[i]))
-                for i in range(n_spatial)
-                if spatial_arr[i] != 0
-            ]
-            culprits.append(-cpp_topo.site_var(strain_site_idx, int(strain_sp)))
-            return culprits
+            return block + [-cpp_topo.site_var(strain_site_idx, int(strain_sp))]
 
         return []  # Verified 3D percolating & stiff!
 

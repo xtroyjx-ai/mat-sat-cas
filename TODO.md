@@ -164,8 +164,7 @@ Ordered by dependency: each item only relies on items above it. Work top to bott
       J(Ni-Ni) = 19 meV (NiO's 19.0 meV scaled for BiFeO3's bond angle and length, range 15-23),
       J(Fe-Ni) = 9.5 meV (geometric mean of the sigma-path bond energies), about +-30%. Derivation
       and a full-enumeration sweep in the dossier: 10,393 -> 179,416 crystals (130k-272k across
-      the range), so DFT still matters. A J(Fe-Ni) 30% off either way fails a precondition (Fe
-      dominance, or the variational gate's W_ab <= (W_aa + W_bb) / 2). The 4x2x2 oracle comparison
+      the range), so DFT still matters. The 4x2x2 oracle comparison
       in test_stiffness_oracle and benchmarks/constrained_bfo.py pin the old placeholders
 - [ ] 16. J1(Fe-Ni), J1(Ni-Ni) remain ESTIMATES until DFT+U: four-state (Song et al. 2019), or one
       TB2J magnetic-force-theorem run (SIESTA, MACE/CHGNet-relaxed cell) for all three, in
@@ -176,7 +175,14 @@ Ordered by dependency: each item only relies on items above it. Work top to bott
       Method checked against the Song et al. PDF (2026-11-27; four_state_method in the dossier):
       for Fe-Ni divide by 4 S_Fe S_Ni = 10, not Eq. 7's 4 S^2, or J(Fe-Ni) is off by 2.5x.
       `four_state_exchange()` in the example does this: feed it the four energies (in meV)
-- [x] 16a. DECIDED: keep the ValueError when Fe dominance fails (no speculative fallback)
+- [x] 16a. DECIDED: keep the ValueError when Fe dominance fails (no speculative fallback).
+      SUPERSEDED 2026-11-28 (requested): any non-negative couplings now run, with exact answers.
+      The oracle's stiffest completion gives every bond touching an open site its largest possible
+      weight, and clauses leave out only sites on a maximal species (at least as strong as every
+      species against every partner), so no species needs to dominate; the variational gate gets
+      v from variational_weights(), valid for any W. Same results while Fe dominates (179,416);
+      tested by lemma fuzzing and a bound check on three formerly refused coupling sets, and by 3
+      new mutants (all killed)
 - [x] 17a. Documented: min_rho_rel reframed as an AFM-order margin, not cycloid unwinding (Gross
       et al. 2017 see an intact cycloid at ~0.4% compressive strain); Bi3+ CN8 radius makes the
       Goldschmidt gate a bulk-relative window; pseudo-cubic cell flagged as a centrosymmetric
@@ -215,7 +221,7 @@ Ordered by dependency: each item only relies on items above it. Work top to bott
 
 ## Verification status
 - [x] `ctest`: 7 suites pass (~60 s; `ctest -j4` runs them in parallel)
-- [x] `python3 tests/mutation_check.py`: all 58 mutants killed (~11 min, parallel isolated worker
+- [x] `python3 tests/mutation_check.py`: all 61 mutants killed (~9 min, parallel isolated worker
       trees under `build/rel/mutation_workers/`; your sources are never modified). Four equivalent
       mutants are documented as deliberately excluded
 

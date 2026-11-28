@@ -76,7 +76,7 @@ which crystals are good.
   hexagonal and polar R3c cells.
 - The native stiffness oracle matches the reference Python implementation to 1e-15 on 3,000
   random assignments.
-- Mutation testing: 58 deliberately planted bugs, all caught by the test suites.
+- Mutation testing: 61 deliberately planted bugs, all caught by the test suites.
 - The literature values were checked against the PDFs in `Journal References/`, with one
   correction found. The four-state formula as printed in Song et al. (2019, Eq. 7) holds only for
   equal spins; for an Fe-Ni pair the divisor is 4 S_Fe S_Ni = 10. `four_state_exchange()` in the
@@ -92,10 +92,9 @@ In order of importance:
      misleading ferrimagnetism.
    - **Expectation:** Fe-Ni antiferromagnetic. The current estimates are J(Fe-Ni) ~ 9.5 meV and
      J(Ni-Ni) ~ 19 meV (15-23), about +-30%.
-   - **Risk:** the stiffness pruning requires Fe to stay the strongest coupling partner,
-     J(Fe-Ni) >= 0.4 J(Ni-Ni), and the stiffness bound needs W(Fe,Ni) <= (W(Fe,Fe) + W(Ni,Ni)) / 2.
-     A J(Fe-Ni) 30% off the estimate in either direction breaks one of them; the example then
-     stops with an error by design rather than solving a wrong model.
+   - **Any non-negative values will run.** The stiffness pruning no longer needs Fe to be the
+     strongest coupling partner. If DFT finds Ni-Ni above Fe-Ni, the search prunes less (it will be
+     slower) but its answers stay exact.
    - **Cheaper route:** TB2J (magnetic force theorem) gets all three couplings from one DFT run of
      a cell containing Fe-Fe, Fe-Ni and Ni-Ni pairs, e.g. with SIESTA, after relaxing the cell with
      a machine-learned potential (MACE-MP-0 or CHGNet). Its sign and double-counting conventions

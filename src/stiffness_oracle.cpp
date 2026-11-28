@@ -79,12 +79,23 @@ HelicityStiffnessOracle::HelicityStiffnessOracle(const CrystalTopology& topo, St
         }
     }
     if (dominant_ >= n_species_) throw std::invalid_argument("Stiffness oracle: dominant_species out of range.");
-    for (std::size_t k = 0; k < n_species_; ++k)
-        for (std::size_t b = 0; b < n_species_; ++b)
-            if (W[dominant_][b] < W[k][b]) {
-                throw std::invalid_argument("Stiffness oracle: the dominant species must have the largest coupling "
-                                            "to every species (needed for sound Mode B clauses).");
-            }
+    // Bounds for the stiffest completion: a bond with one open end can weigh at most the largest
+    // entry of the other end's row, a bond with two open ends at most the largest entry of W
+    row_max_.assign(n_species_, 0.0);
+    for (std::size_t a = 0; a < n_species_; ++a)
+        for (std::size_t b = 0; b < n_species_; ++b) row_max_[a] = std::max(row_max_[a], W[a][b]);
+    w_max_ = *std::max_element(row_max_.begin(), row_max_.end());
+    // Maximal species: at least as strong as every species against every partner. A site holding
+    // one can be left out of a clause, because no other species could make that site stiffer.
+    // (When one species dominates, as Fe3+ does in BiFeO3, it is the only maximal one.)
+    maximal_.assign(n_species_, 1);
+    for (std::size_t s = 0; s < n_species_; ++s)
+        for (std::size_t k = 0; k < n_species_ && maximal_[s]; ++k)
+            for (std::size_t b = 0; b < n_species_; ++b)
+                if (W[s][b] < W[k][b]) {
+                    maximal_[s] = 0;
+                    break;
+                }
     zero_coupling_.assign(n_species_, 0);
     for (std::size_t a = 0; a < n_species_; ++a)
         zero_coupling_[a] = std::all_of(W[a].begin(), W[a].end(), [](double v) { return v == 0.0; });
@@ -152,6 +163,27 @@ HelicityStiffnessOracle::HelicityStiffnessOracle(const CrystalTopology& topo, St
 }
 
 std::array<double, 3> HelicityStiffnessOracle::absolute_stiffness(std::span<const std::size_t> sp) const {
+    std::vector<double> w(bonds_.size());
+    for (std::size_t k = 0; k < bonds_.size(); ++k) w[k] = w_[sp[bonds_[k].i] * n_species_ + sp[bonds_[k].j]];
+    return stiffness_of(w);
+}
+
+std::array<double, 3> HelicityStiffnessOracle::stiffest_completion(std::span<const std::size_t> sp,
+                                                                   const std::vector<char>& open) const {
+    std::vector<double> w(bonds_.size());
+    for (std::size_t k = 0; k < bonds_.size(); ++k) {
+        const auto& e = bonds_[k];
+        const bool oi = open[e.i], oj = open[e.j];
+        w[k] = (oi && oj) ? w_max_ : oi ? row_max_[sp[e.j]] : oj ? row_max_[sp[e.i]] : w_[sp[e.i] * n_species_ + sp[e.j]];
+    }
+    return stiffness_of(w);
+}
+
+double HelicityStiffnessOracle::min_relative(const std::array<double, 3>& rho) const noexcept {
+    return std::min({rho[0] / rho_reference_[0], rho[1] / rho_reference_[1], rho[2] / rho_reference_[2]});
+}
+
+std::array<double, 3> HelicityStiffnessOracle::stiffness_of(std::span<const double> bond_w) const {
     const std::size_t n = sites_.size();
     std::array<double, 3> c{};
     std::vector<double> b(n * 3, 0.0);
@@ -162,8 +194,9 @@ std::array<double, 3> HelicityStiffnessOracle::absolute_stiffness(std::span<cons
         return x;
     };
 
-    for (const auto& e : bonds_) {
-        const double w = w_[sp[e.i] * n_species_ + sp[e.j]];
+    for (std::size_t k = 0; k < bonds_.size(); ++k) {
+        const auto& e = bonds_[k];
+        const double w = bond_w[k];
         if (w == 0.0) continue;
         for (int a = 0; a < 3; ++a) {
             c[a] += w * e.delta[a] * e.delta[a];
@@ -190,7 +223,7 @@ std::array<double, 3> HelicityStiffnessOracle::absolute_stiffness(std::span<cons
     std::vector<std::vector<std::size_t>> comp_bonds(comps.size());
     for (std::size_t b_idx = 0; b_idx < bonds_.size(); ++b_idx) {
         const auto& e = bonds_[b_idx];
-        if (e.i == e.j || w_[sp[e.i] * n_species_ + sp[e.j]] == 0.0) continue;
+        if (e.i == e.j || bond_w[b_idx] == 0.0) continue;
         comp_bonds[comp_index[find(e.i)]].push_back(b_idx);
     }
     std::vector<std::size_t> pos_in_comp(n, kNone);
@@ -206,7 +239,7 @@ std::array<double, 3> HelicityStiffnessOracle::absolute_stiffness(std::span<cons
             for (int a = 0; a < 3; ++a) rhs[(k - 1) * 3 + a] = b[comp[k] * 3 + a];
         for (std::size_t b_idx : comp_bonds[c_idx]) {
             const auto& e = bonds_[b_idx];
-            const double w = w_[sp[e.i] * n_species_ + sp[e.j]];
+            const double w = bond_w[b_idx];
             const std::size_t pi = pos_in_comp[e.i], pj = pos_in_comp[e.j];
             if (pi != kNone) lap[pi * m + pi] += w;
             if (pj != kNone) lap[pj * m + pj] += w;
@@ -246,33 +279,33 @@ std::vector<int> HelicityStiffnessOracle::check_partial(std::span<const SpeciesM
     if (!is_singleton(knob)) return {};
     const std::size_t knob_species = min_species(knob);
 
-    std::vector<std::size_t> local(sites_.size());
-    bool any_decided_non_dominant = false;
+    // Open: undecided, or decided on a maximal species (no species could do better there). The
+    // stiffest completion gives every bond touching an open site its largest possible weight;
+    // rho is non-decreasing in every W_e, so no completion is stiffer.
+    std::vector<std::size_t> local(sites_.size(), dominant_);
+    std::vector<char> open(sites_.size(), 1);
+    bool any_fixed = false;
     for (std::size_t k = 0; k < sites_.size(); ++k) {
         const SpeciesMask d = domains[sites_[k]];
-        if (is_singleton(d) && min_species(d) != dominant_) {
+        if (is_singleton(d) && !maximal_[min_species(d)]) {
             local[k] = min_species(d);
-            any_decided_non_dominant = true;
-        } else {
-            local[k] = dominant_;  // Optimistic: the stiffest choice (even if excluded from d)
+            open[k] = 0;
+            any_fixed = true;
         }
     }
-    if (!any_decided_non_dominant) return {};
-    std::array<double, 3> rho;
+    if (!any_fixed) return {};
+    double min_rel;
     try {
-        rho = absolute_stiffness(local);
+        min_rel = min_relative(stiffest_completion(local, open));
     } catch (const std::runtime_error&) {
         return {};  // Numerically unreliable here: never prune on it; the full check decides
     }
-    const double min_rel = std::min({rho[0] / rho_reference_[0], rho[1] / rho_reference_[1], rho[2] / rho_reference_[2]});
     if (!(min_rel < requirement_[knob_species] - kPartialSlack)) return {};
 
     ++counts_.partial_pruned;
     std::vector<int> clause;
-    for (std::size_t k = 0; k < sites_.size(); ++k) {
-        const SpeciesMask d = domains[sites_[k]];
-        if (is_singleton(d) && min_species(d) != dominant_) clause.push_back(-topo.site_vars[sites_[k]][min_species(d)]);
-    }
+    for (std::size_t k = 0; k < sites_.size(); ++k)
+        if (!open[k]) clause.push_back(-topo.site_vars[sites_[k]][local[k]]);
     clause.push_back(-topo.site_vars[knob_site_][knob_species]);
     return clause;
 }
@@ -282,50 +315,48 @@ std::vector<int> HelicityStiffnessOracle::operator()(std::span<const std::size_t
     const auto rel = relative_stiffness(chosen);
     const double min_rel = std::min({rel[0], rel[1], rel[2]});
     std::vector<int> clause;
+    std::vector<std::size_t> local(sites_.size());
+    for (std::size_t k = 0; k < sites_.size(); ++k) local[k] = chosen[sites_[k]];
+    // Blocks every site that is not on a maximal species: this assignment is then the stiffest
+    // completion of the blocked sites, so every assignment the clause forbids is at most as stiff
+    const auto block_non_maximal = [&] {
+        for (std::size_t k = 0; k < sites_.size(); ++k)
+            if (!maximal_[local[k]]) clause.push_back(-topo.site_vars[sites_[k]][local[k]]);
+    };
     if (min_rel <= zero_tol_) {
         ++counts_.percolation_cut;
         // Blocking only the zero-coupling sites claims that every completion with them is cut. That
         // holds only if they cause the cut on their own (a zero W between two other species, e.g.
-        // W(Ni,Ni) = 0, can cut too). Check the stiffest such completion, every other site set to
-        // the dominant species: rho is non-decreasing in every W_e and the dominant species
-        // maximises every coupling, so if that one is cut, all of them are
-        std::vector<std::size_t> filled(sites_.size());
-        bool any_zero = false, refilled = false;
+        // W(Ni,Ni) = 0, can cut too), so check their stiffest completion: every other site open
+        std::vector<char> open(sites_.size());
+        bool any_zero = false;
         for (std::size_t k = 0; k < sites_.size(); ++k) {
-            const std::size_t sp = chosen[sites_[k]];
-            filled[k] = zero_coupling_[sp] ? sp : dominant_;
-            any_zero = any_zero || zero_coupling_[sp];
-            refilled = refilled || filled[k] != sp;
+            open[k] = !zero_coupling_[local[k]];
+            any_zero = any_zero || zero_coupling_[local[k]];
         }
-        bool cut_by_zero_sites = any_zero && !refilled;
-        if (any_zero && refilled) {
+        bool cut_by_zero_sites = false;
+        if (any_zero) {
             try {
-                const auto rho = absolute_stiffness(filled);
-                cut_by_zero_sites = std::min({rho[0] / rho_reference_[0], rho[1] / rho_reference_[1],
-                                              rho[2] / rho_reference_[2]}) <= zero_tol_;
+                cut_by_zero_sites = min_relative(stiffest_completion(local, open)) <= zero_tol_;
             } catch (const std::runtime_error&) {
                 cut_by_zero_sites = false;  // Unreliable: use the clause below, sound regardless
             }
         }
         if (cut_by_zero_sites) {
-            for (std::size_t s : sites_)
-                if (zero_coupling_[chosen[s]]) clause.push_back(-topo.site_vars[s][chosen[s]]);
+            for (std::size_t k = 0; k < sites_.size(); ++k)
+                if (zero_coupling_[local[k]]) clause.push_back(-topo.site_vars[sites_[k]][local[k]]);
             return clause;
         }
-        // This assignment is the stiffest completion of its non-dominant sites (same argument), so
-        // every completion of them is cut as well. A cut is rejected whatever the knob says, so the
-        // knob is not part of the clause
-        for (std::size_t s : sites_)
-            if (chosen[s] != dominant_) clause.push_back(-topo.site_vars[s][chosen[s]]);
-        if (clause.empty()) {  // All-dominant and cut (degenerate reference): block exactly
+        // A cut is rejected whatever the knob says, so the knob is not part of the clause
+        block_non_maximal();
+        if (clause.empty()) {  // All maximal and cut (degenerate reference): block exactly
             for (std::size_t s = 0; s < chosen.size(); ++s) clause.push_back(-topo.site_vars[s][chosen[s]]);
         }
         return clause;
     }
     if (min_rel < requirement_[chosen[knob_site_]]) {
         ++counts_.too_soft;
-        for (std::size_t s : sites_)
-            if (chosen[s] != dominant_) clause.push_back(-topo.site_vars[s][chosen[s]]);
+        block_non_maximal();
         clause.push_back(-topo.site_vars[knob_site_][chosen[knob_site_]]);
         return clause;
     }

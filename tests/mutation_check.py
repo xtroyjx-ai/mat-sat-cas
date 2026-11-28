@@ -178,8 +178,8 @@ MUTATIONS = [
             st.pos[p] = satisfied ? i : std::min(i + 1, perm.size() - 1);"""),
     ]),
     ("partial stiffness check fills undecided sites pessimistically (unsound)", [
-        (STIFF, "            local[k] = dominant_;  // Optimistic: the stiffest choice (even if excluded from d)",
-         "            local[k] = d ? min_species(d) : dominant_;"),
+        (STIFF, "            open[k] = 0;\n            any_fixed = true;",
+         "            open[k] = 0;\n            any_fixed = true;\n        } else if (d != 0) {\n            local[k] = min_species(d);\n            open[k] = 0;"),
     ]),
     ("partial stiffness clause omits the knob", [
         (STIFF, """    clause.push_back(-topo.site_vars[knob_site_][knob_species]);
@@ -262,20 +262,29 @@ MUTATIONS = [
     ("Mode B clause drops the strain knob (audit #4 T-01)", [
         (STIFF, "        clause.push_back(-topo.site_vars[knob_site_][chosen[knob_site_]]);\n", ""),
     ]),
-    ("Mode B clause omits one non-dominant site (audit #4 T-01)", [
-        (STIFF, """            if (chosen[s] != dominant_) clause.push_back(-topo.site_vars[s][chosen[s]]);
-        clause.push_back(-topo.site_vars[knob_site_]""",
-         """            if (chosen[s] != dominant_ && s != sites_.back()) clause.push_back(-topo.site_vars[s][chosen[s]]);
-        clause.push_back(-topo.site_vars[knob_site_]"""),
+    ("Mode B clause omits the last non-maximal site (audit #4 T-01)", [
+        (STIFF, "            if (!maximal_[local[k]]) clause.push_back(-topo.site_vars[sites_[k]][local[k]]);",
+         "            if (!maximal_[local[k]] && k + 1 != sites_.size()) clause.push_back(-topo.site_vars[sites_[k]][local[k]]);"),
     ]),
-    ("partial check fills open sites with their lowest species, not the dominant one (audit #4 T-01)", [
-        (STIFF, "            local[k] = dominant_;  // Optimistic", "            local[k] = min_species(d);  // Optimistic"),
+    ("partial check treats undecided sites as fixed to the reference species (audit #4 T-01)", [
+        (STIFF, "    std::vector<char> open(sites_.size(), 1);\n    bool any_fixed",
+         "    std::vector<char> open(sites_.size(), 0);\n    bool any_fixed"),
     ]),
     ("partial clause omits the knob (audit #4 T-01)", [
         (STIFF, "    clause.push_back(-topo.site_vars[knob_site_][knob_species]);\n", ""),
     ]),
     ("solve() not claimed by the busy flag (audit #4 M-02)", [
         (ENGINE, '    const BusyScope busy(busy_, "solve");\n', ""),
+    ]),
+    ("oracle clauses assume species 0 dominates again (coupling range)", [
+        (STIFF, "            if (!maximal_[local[k]]) clause.push_back(-topo.site_vars[sites_[k]][local[k]]);",
+         "            if (local[k] != dominant_) clause.push_back(-topo.site_vars[sites_[k]][local[k]]);"),
+    ]),
+    ("every species counted as maximal (coupling range)", [
+        (STIFF, "                if (W[s][b] < W[k][b]) {", "                if (false) {"),
+    ]),
+    ("half-open bond in the stiffest completion keeps the fixed end's own coupling (coupling range)", [
+        (STIFF, "oi ? row_max_[sp[e.j]] :", "oi ? w_[sp[e.j] * n_species_ + sp[e.j]] :"),
     ]),
     ("pair-lock clauses dropped", [
         (ENGINE, "            if (edge.distance_A > lock.max_distance_A) continue;", "            if (true) continue;"),

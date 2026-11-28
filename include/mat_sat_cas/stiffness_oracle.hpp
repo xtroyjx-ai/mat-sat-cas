@@ -27,23 +27,27 @@ struct PeriodicBond {
 //   rho^(a) = min_phi sum_e W_e (phi_j - phi_i + Delta_e^(a))^2
 //
 // computed exactly per connected component (W_e > 0) by grounding one node and Cholesky-solving
-// the reduced Laplacian. Verdicts and conflict clauses match the BiFeO3 example's Python oracle:
-//   * Mode A, rho_rel <= zero_tol on some axis (percolation cut): if the crystal stays cut with
-//     every other site set to the dominant species, the cut comes from the zero-coupling sites
-//     alone and the clause blocks just those; otherwise it blocks the non-dominant sites (the
-//     stiffest completion of them is this assignment, so all of them are cut)
-//   * Mode B, min_a rho_rel < requirement of the knob species: rho is non-decreasing in every W_e
-//     and the dominant species has the largest coupling to everything, so changing any dominant
-//     site can only lower rho; the clause blocks the non-dominant sites plus the knob
-// The constructor checks those preconditions (finite, non-negative, symmetric W; dominance) and
-// throws std::invalid_argument if one fails.
+// the reduced Laplacian. Verdicts and conflict clauses match the BiFeO3 example's Python oracle.
+//
+// Clauses rest on monotonicity: rho is non-decreasing in every W_e, so the "stiffest completion"
+// of some fixed sites (every bond touching another site at its largest possible weight) bounds
+// every completion from above. A site on a maximal species (one at least as strong as every
+// species against every partner, e.g. Fe3+ when it dominates) never needs fixing.
+//   * Mode A, rho_rel <= zero_tol on some axis (percolation cut): if the stiffest completion of
+//     the zero-coupling sites is still cut, the clause blocks just those; otherwise it blocks the
+//     sites not on a maximal species
+//   * Mode B, min_a rho_rel < requirement of the knob species: blocks the sites not on a maximal
+//     species, plus the knob
+// No species needs to dominate: without a maximal species the clauses block more sites (weaker
+// pruning, same answers). The constructor checks W (finite, non-negative, symmetric) and throws
+// std::invalid_argument otherwise.
 struct StiffnessOracleSpec {
     std::string sublattice;                  // Sublattice whose species index W
     std::vector<std::vector<double>> pair_weight;
     std::vector<PeriodicBond> bonds;          // Global site indices, all on `sublattice`
     std::string knob_sublattice;              // Non-spatial sublattice choosing the requirement
     std::string requirement_property;         // Knob species property, e.g. "min_rho_rel"
-    std::size_t dominant_species = 0;
+    std::size_t dominant_species = 0;         // Reference species (rho_rel = 1 for all of it)
     double zero_tol = 1e-9;
     // The antiferromagnet is mapped to a ferromagnet by flipping every other spin, which needs a
     // bipartite bond graph; set false only for a genuinely ferromagnetic model
@@ -66,10 +70,9 @@ public:
     // so floating-point differences between the partial and the full evaluation cannot matter
     static constexpr double kPartialSlack = 1e-9;
 
-    // PartialAssignmentChecker: once the knob is decided, fill every undecided site with the
-    // dominant species. rho is non-decreasing in every W_e and the dominant species maximises every
-    // coupling, so this is the stiffest possible completion; if even it is too soft (Mode B), no
-    // completion passes. Clause: the decided non-dominant sites plus the knob (all currently true).
+    // PartialAssignmentChecker: once the knob is decided, bound every completion by the stiffest
+    // completion of the decided sites not on a maximal species; if even it is too soft (Mode B),
+    // no completion passes. Clause: those decided sites plus the knob (all currently true).
     [[nodiscard]] std::vector<int> check_partial(std::span<const SpeciesMask> domains,
                                                  const CrystalTopology& topo) const;
 
@@ -87,6 +90,9 @@ private:
     std::size_t n_species_ = 0;
     std::vector<double> w_;                   // Flattened pair_weight
     std::vector<char> zero_coupling_;         // Species whose row of W is all zero
+    std::vector<char> maximal_;               // Species with W[s][b] >= W[k][b] for all k, b
+    std::vector<double> row_max_;             // max_b W[s][b]
+    double w_max_ = 0.0;                      // max over all of W
     std::vector<PeriodicBond> bonds_;         // Local indices
     std::size_t knob_site_ = std::numeric_limits<std::size_t>::max();
     std::vector<double> requirement_;         // Per knob species
@@ -96,6 +102,12 @@ private:
     mutable Counts counts_{};
 
     [[nodiscard]] std::array<double, 3> absolute_stiffness(std::span<const std::size_t> local_species) const;
+    // Bonds touching an open site get their largest possible weight (local species of open sites
+    // are ignored)
+    [[nodiscard]] std::array<double, 3> stiffest_completion(std::span<const std::size_t> local_species,
+                                                            const std::vector<char>& open) const;
+    [[nodiscard]] std::array<double, 3> stiffness_of(std::span<const double> bond_weights) const;
+    [[nodiscard]] double min_relative(const std::array<double, 3>& rho) const noexcept;
 };
 
 } // namespace mat_sat_cas

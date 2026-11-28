@@ -85,7 +85,20 @@ def main():
     var_of = {topo.site_var(i, s): (i, s) for i in range(17) for s in range(len(topo.sublattices[topo.sites[i].sublattice_id].species))}
     weak_ni = pair_weight.copy()
     weak_ni[1, 1] = 0.0
-    for label, w in (("example weights", pair_weight), ("W(Ni,Ni) = 0", weak_ni)):
+
+    def weights(j_feni, j_nini):
+        J = bfo.J_MATRIX.copy()
+        J[0, 1] = J[1, 0] = j_feni
+        J[1, 1] = j_nini
+        return J * np.outer(bfo.SPINS, bfo.SPINS)
+    # Couplings the example used to refuse: no species dominates (Ni-Ni above Fe-Ni, or Fe-Ni
+    # above Fe-Fe), and W(Fe,Ni) above (W(Fe,Fe) + W(Ni,Ni)) / 2
+    no_dominant = weights(5.94, 15.0)
+    fe_ni_above_mean = weights(11.03, 15.0)
+    fe_ni_above_fe_fe = weights(13.66, 23.0)
+    for label, w in (("example weights", pair_weight), ("W(Ni,Ni) = 0", weak_ni),
+                     ("Ni-Ni above Fe-Ni", no_dominant), ("W(Fe,Ni) above the mean", fe_ni_above_mean),
+                     ("W(Fe,Ni) above W(Fe,Fe)", fe_ni_above_fe_fe)):
         oracle = msc.InorganicSatCasEngine(topo).add_helicity_stiffness_oracle(
             "B", w.tolist(), [(int(i), int(j), *map(float, d)) for i, j, d in zip(bond_i, bond_j, bond_delta)],
             "Strain", "min_rho_rel")
@@ -95,11 +108,12 @@ def main():
             return rel <= 1e-9 or rel < req[full[knob_site]]
 
         def forbidden(clause, base):
-            """The stiffest assignment the clause forbids (dominant Fe elsewhere, easiest knob unless
-            the clause fixes it), then random ones; clause literals are -var, i.e. var stays true."""
+            """Assignments the clause forbids: every other site filled with one species (each species
+            in turn; with a dominant species one of these is the stiffest), with the easiest knob
+            unless the clause fixes it, then random ones. Clause literals are -var: var stays true."""
             fixed = dict(var_of[-lit] for lit in clause)
-            stiff = [fixed.get(i, 0) for i in range(16)] + [fixed.get(knob_site, int(np.argmin(req)))]
-            out = [stiff]
+            easy = fixed.get(knob_site, int(np.argmin(req)))
+            out = [[fixed.get(i, s) for i in range(16)] + [easy] for s in range(4)]
             for _ in range(8):
                 out.append([fixed.get(i, int(rng.integers(0, 4))) for i in range(16)] +
                            [fixed.get(knob_site, int(rng.integers(0, len(req))))])
@@ -129,6 +143,12 @@ def main():
         check(bad == 0 and full_checked > 0 and partial_checked > 0 and cut_hits > 0,
               f"lemma fuzzing ({label}): every forbidden assignment is really rejected",
               f"{full_checked} full-clause and {partial_checked} partial-clause checks, {cut_hits} cuts, {bad} wrong")
+
+        # The variational gate's bound must hold for these couplings too: min rho_rel <= mean v
+        v = bfo.variational_weights(w)
+        worst_gap = max(min(oracle.relative_stiffness(list(map(int, sp)) + [0])) - float(np.mean(v[sp]))
+                        for sp in (rng.choice(4, size=16, p=[0.4, 0.3, 0.15, 0.15]) for _ in range(2000)))
+        check(worst_gap <= 1e-12, f"variational bound holds ({label})", f"max(rho_rel - mean v) = {worst_gap:.3g}")
 
     # 1b. Input validation at the Python boundary (audit #2 S-02, M-02)
     def raises(fn):
@@ -188,6 +208,20 @@ def main():
         if "native+partial" in results:
             pruned = results["native+partial"][1].get("partial_pruned", 0)
             check(pruned > 0 or cell_shape == (2, 2, 2), f"{cell_shape} partial pruning active", f"{pruned} subtrees pruned")
+    bfo.PAIR_WEIGHT = example_weight
+
+    # 3. Couplings the example used to refuse now run, with identical answers from all three oracles
+    for label, w in (("Ni-Ni above Fe-Ni", no_dominant), ("W(Fe,Ni) above the mean", fe_ni_above_mean),
+                     ("W(Fe,Ni) above W(Fe,Fe)", fe_ni_above_fe_fe)):
+        bfo.PAIR_WEIGHT = w
+        sets = {}
+        for kind, kwargs in (("python", dict(use_native=False)), ("native", dict(use_native=True, prune_partial=False)),
+                             ("native+partial", dict(use_native=True, prune_partial=True))):
+            sols, _, _ = bfo.run(max_solutions=10**9, verbose=False, cell=(2, 2, 2), **kwargs)
+            sets[kind] = solution_set(sols)
+        same = sets["python"] == sets["native"] == sets["native+partial"]
+        check(same and len(sets["python"]) > 0, f"(2, 2, 2) {label}: runs, same solutions from all three oracles",
+              f"{len(sets['python'])} solutions")
     bfo.PAIR_WEIGHT = example_weight
 
     if FAILURES:

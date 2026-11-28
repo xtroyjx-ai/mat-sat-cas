@@ -95,10 +95,11 @@ parameters:
       AFM. (180 deg FM superexchange arises for Ni2+(eg2)-O-Mn4+(eg0), as in Bi2NiMnO6, where the
       partner's eg shell is empty.) So a ferromagnetic Fe-Ni sign is NOT the main risk.
     solver_invariant: >
-      Must stay antiferromagnetic (W >= 0) and keep Fe dominant: W(Fe,Ni) >= W(Ni,Ni), i.e.
-      2.5 |J1(Fe-Ni)| >= |J1(Ni-Ni)|, equivalently |J1(Fe-Ni)| >= 0.4 |J1(Ni-Ni)| (classical S).
-      check_model_preconditions() and the native oracle raise ValueError if it fails (decision 16a:
-      refuse rather than fall back, so no speculative model is ever solved).
+      Must stay antiferromagnetic (W >= 0); check_model_preconditions() and the native oracle raise
+      ValueError otherwise. Fe dominance, W(Fe,Ni) >= W(Ni,Ni) (|J1(Fe-Ni)| >= 0.4 |J1(Ni-Ni)| with
+      classical S), is no longer required (2026-11-28): without a dominant species the clauses
+      block more sites, so pruning is weaker but every answer stays exact. That is not a
+      speculative fallback (decision 16a's concern): no different model is ever solved.
     dft_setup_rule: >
       Never extract J(Fe-Ni) or J(Ni-Ni) from an aliovalently doped supercell without the Ti4+ / Zr4+
       co-dopant (e.g. Bi8Fe7NiO24): uncompensated Ni on the Fe3+ site injects a hole (Ni3+ / Fe4+ /
@@ -137,9 +138,11 @@ parameters:
       - {J_FeNi: 10.51, J_NiNi: 23.0, crystals: 272374}
       - {J_FeNi: 11.59, J_NiNi: 28.0, crystals: 444536, note: "near the dominance limit"}
     refused: >
-      J(Fe-Ni) 30% below the estimate fails Fe dominance at every J(Ni-Ni) in range; 30% above
-      fails W(Fe,Ni) <= (W(Fe,Fe) + W(Ni,Ni)) / 2, the precondition of the variational stiffness
-      gate (and at J(Ni-Ni) = 23, dominance too). Geometric-mean values always satisfy both.
+      At the time of the sweep: J(Fe-Ni) 30% below the estimate failed Fe dominance at every
+      J(Ni-Ni) in range; 30% above failed W(Fe,Ni) <= (W(Fe,Fe) + W(Ni,Ni)) / 2, the precondition of
+      the variational stiffness gate (and at J(Ni-Ni) = 23, dominance too). Both preconditions were
+      removed the same day (sound general clauses; variational_weights() chooses v for any W), so
+      these couplings now run.
     conclusions:
       - "Every crystal valid with the placeholders stays valid (stiffness is monotone in each W)."
       - "The answer depends strongly on J(Ni-Ni): 130k to 272k crystals across the estimate's range, mostly new 4-6 Ni compositions. DFT still matters."
