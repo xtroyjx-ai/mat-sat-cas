@@ -61,6 +61,9 @@ if(NOT SymEngine_FOUND)
                        -DBUILD_BENCHMARKS=OFF
                        -DWITH_SYMENGINE_THREAD_SAFE=OFF
                        -DBoost_INCLUDE_DIR=${MSC_BOOST_INC}
+                       # SymEngine prepends -std=c++11 and the last -std wins; Boost >= 1.87 or so
+                       # (e.g. Homebrew's) needs C++14 for Boost.Math / Multiprecision
+                       -DCMAKE_CXX_FLAGS=-std=c++14
         BUILD_BYPRODUCTS ${SYMENGINE_LIB}
     )
     file(MAKE_DIRECTORY ${SYMENGINE_PREFIX}/include ${SYMENGINE_PREFIX}/include/symengine/utilities/cereal/include)
