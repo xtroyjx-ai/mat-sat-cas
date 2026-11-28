@@ -48,7 +48,7 @@ jobs:
             build_type: Release
             python: "ON"
           - name: macOS ARM64 (Apple Silicon), Apple Clang
-            os: macos-14
+            os: macos-latest  # Apple Silicon; pinned images (macos-14) get retired
             cc: clang
             cxx: clang++
             build_type: Release
