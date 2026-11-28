@@ -1,0 +1,35 @@
+[build-system]
+requires = ["scikit-build-core>=0.10", "nanobind==2.2.0"]  # Same release as the FetchContent pin in CMakeLists.txt
+build-backend = "scikit_build_core.build"
+
+[project]
+name = "mat-sat-cas"
+version = "0.2.0"
+description = "SAT + interval arithmetic + space-group symmetry engine for inverse design of doped inorganic crystals"
+readme = "README.md"
+authors = [{ name = "Troy Jacobs" }]
+license = "LGPL-3.0-or-later"
+license-files = ["COPYING", "COPYING.LESSER", "THIRD_PARTY_LICENSES"]
+requires-python = ">=3.10"
+classifiers = [
+    "Programming Language :: C++",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Chemistry",
+    "Topic :: Scientific/Engineering :: Physics",
+]
+dependencies = []
+
+[project.optional-dependencies]
+# topology_from_pymatgen, solution_to_pymatgen / CIF export and the BiFeO3 example
+pymatgen = ["pymatgen", "numpy"]
+
+[tool.scikit-build]
+minimum-version = "build-system.requires"
+cmake.version = ">=3.25"
+cmake.build-type = "Release"
+wheel.packages = ["python/mat_sat_cas"]
+sdist.exclude = ["build", "Journal References", "freeman_context*.txt", "dump_for_freeman.sh", "structure.txt"]
+
+[tool.scikit-build.cmake.define]
+MAT_SAT_CAS_BUILD_PYTHON = "ON"
+MAT_SAT_CAS_BUILD_TESTS = "OFF"

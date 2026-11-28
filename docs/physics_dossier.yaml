@@ -1,0 +1,146 @@
+# Provenance ledger for the BiFeO3 spin-stiffness demo (python/mat_sat_cas/examples/bfo_spiral_wave.py).
+# Every numerical parameter in the example should trace to an entry here.
+#
+# provenance:
+#   LIT        value taken from the cited paper (from the user's literature review, 2026-11-26;
+#              page/table references as reported there, not re-checked against the PDFs here)
+#   SURROGATE  placeholder with no literature or DFT backing; replace before drawing conclusions
+#   CONVENTION a modelling choice, documented so it is applied consistently
+
+hamiltonian_convention:
+  provenance: CONVENTION
+  formula: "H = sum over undirected nearest-neighbour bonds (each counted once) of |J_ab| S_a . S_b"
+  spin_lengths: "classical S: Fe3+ (HS d5) = 5/2, Ni2+ (d8) = 1, Ti4+ = Zr4+ = 0 (d0)"
+  pair_weight: "W_ab = |J_ab| * S_a * S_b"
+  why_it_matters: >
+    Published J values are only comparable within one convention. Switching to sqrt(S(S+1)) would
+    scale Fe3+ by 1.183 and Ni2+ by 1.414 and shift the relative Ni-Ni vs Fe-Fe weight by ~1.43x.
+  consistency_check: >
+    The three conventions below reproduce the same zone-boundary magnon energy,
+    E_max = 6 S (J1 - 2 J2): Fishman 6*2.5*(5.3-0.4) = 73.5 meV; Jeong 6*2.958*(4.38-0.30) = 72.4 meV;
+    Matsuda 6*2.05*(6.48-0.58) = 72.6 meV (arithmetic verified).
+  omitted_terms:
+    - term: "next-nearest-neighbour J2(Fe-Fe) = 0.2 meV (Fishman convention)"
+      reason: >
+        Frustrating; enters the ferromagnet-mapped Laplacian with negative weight, which breaks the
+        monotonicity that the oracle's conflict clauses and the variational gate rely on.
+        Estimated effect: ~7.5% on bulk stiffness.
+    - term: "DMI (D1 = 0.18 meV, D2 = 0.06 meV) and single-ion anisotropy (K1 = 0.004 meV)"
+      reason: "Set the cycloid period and its unwinding, not the exchange stiffness modelled here."
+
+parameters:
+  - name: J1_Fe_Fe
+    value: 5.30
+    unit: meV
+    provenance: LIT
+    source: "R. S. Fishman, The Microscopic Model of BiFeO3 (2017), Eq. (1), Table 2 (classical S = 5/2)"
+    cross_checks:
+      - "Jeong et al., PRL 108, 077202 (2012): J = 4.38 meV, J' = 0.15 meV with sqrt(S(S+1)) = 2.958"
+      - "Matsuda et al., PRL 109, 067205 (2012) / arXiv:1203.5294v3: J1 = 6.48 meV, J2 = 0.29 meV with a 200 K moment of 4.1 mu_B (S_eff = 2.05)"
+    history: "Was 4.50 meV with classical S = 5/2, mixing conventions (-15% on W(Fe-Fe)). Corrected 2026-11-26."
+
+  - name: J1_Fe_Ni
+    value: 2.20
+    unit: meV
+    provenance: SURROGATE
+    replace_with: "four-state DFT+U (see four_state_method below) in relaxed, charge-balanced R3c BiFeO3"
+    four_state_method:
+      source: >
+        Song et al., Natl. Sci. Rev. 6, 642-652 (2019), doi:10.1093/nsr/nwz055, Eqs. 6-7 (a review;
+        checked against the PDF 2026-11-27). The method is their ref. 81: H. J. Xiang, E. J. Kan,
+        S.-H. Wei et al., Phys. Rev. B 84, 224429 (2011).
+      procedure: >
+        In one fixed relaxed supercell, flip only the spins on sites i and j and compute four
+        collinear total energies; every other spin keeps the same orientation in all four. Eq. 6
+        splits the energy into J_ij S_i.S_j, couplings of i or j to the rest (Q_i, P_j), and a
+        rest-only term, and the latter cancel in H1 + H4 - H2 - H3.
+      formula_as_printed: "J_ij = (H1 + H4 - H2 - H3) / (4 S^2)   (Eq. 7, equal spins on i and j)"
+      formula_for_mixed_spins: >
+        J_ij = (E_uu + E_dd - E_ud - E_du) / (4 S_i S_j). For Fe-Ni with the classical convention
+        above (S_Fe = 5/2, S_Ni = 1) the denominator is 10, not 4 S^2. Using Eq. 7 with S = 5/2
+        would understate J(Fe-Ni) by 2.5x; with S = 1 it would overstate it by 2.5x. For Ni-Ni,
+        4 S^2 = 4. Implemented as four_state_exchange() in bfo_spiral_wave.py (tested in
+        tests/test_stiffness_oracle.py), so the right denominator is applied automatically.
+      configuration_labels: >
+        The review does not spell out which of H1..H4 is which. In Xiang et al.'s convention H1, H4
+        are the parallel (up-up, down-down) states and H2, H3 the antiparallel ones; with the
+        review's sign convention (Eq. 1: J > 0 favours AFM), the parallel states are then higher in
+        energy, so J > 0.
+      convention_check: >
+        Eq. 1 sums each bond once with J > 0 antiferromagnetic, the same as
+        hamiltonian_convention above, so its output can go straight into W_ab = |J_ab| S_a S_b.
+      also_in_review: "J = 4.38 meV, J' = 0.15 meV for BiFeO3 (best fits, their refs. 30, 96), matching the Jeong et al. cross-check of J1_Fe_Fe"
+    expectation: >
+      Antiferromagnetic. High-spin octahedral Fe3+ (3d5, t2g3 eg2) and Ni2+ (3d8, t2g6 eg2) both have
+      half-filled sigma-bonding eg orbitals, and by Goodenough-Kanamori rules for corner-sharing
+      perovskites (~154-180 deg) half-filled eg - O 2p_sigma - half-filled eg superexchange is strongly
+      AFM. (180 deg FM superexchange arises for Ni2+(eg2)-O-Mn4+(eg0), as in Bi2NiMnO6, where the
+      partner's eg shell is empty.) So a ferromagnetic Fe-Ni sign is NOT the main risk.
+    solver_invariant: >
+      Must stay antiferromagnetic (W >= 0) and keep Fe dominant: W(Fe,Ni) >= W(Ni,Ni), i.e.
+      2.5 |J1(Fe-Ni)| >= |J1(Ni-Ni)|, equivalently |J1(Fe-Ni)| >= 0.4 |J1(Ni-Ni)| (classical S).
+      check_model_preconditions() and the native oracle raise ValueError if it fails (decision 16a:
+      refuse rather than fall back, so no speculative model is ever solved).
+    dft_setup_rule: >
+      Never extract J(Fe-Ni) or J(Ni-Ni) from an aliovalently doped supercell without the Ti4+ / Zr4+
+      co-dopant (e.g. Bi8Fe7NiO24): uncompensated Ni on the Fe3+ site injects a hole (Ni3+ / Fe4+ /
+      ligand hole) and produces double-exchange-like ferrimagnetism that does not exist in the
+      charge-neutral co-doped solutions mat-sat-cas enumerates. Relax charge-balanced cells (e.g.
+      Bi8Fe6NiTiO24, Bi8Fe4Ni2Ti2O24) and confirm local moments (mu_Fe ~ 4.0-4.2 mu_B,
+      mu_Ni ~ 1.6-1.8 mu_B, mu_Ti ~ 0) before the four spin-state calculations.
+
+  - name: J1_Ni_Ni
+    value: 1.50
+    unit: meV
+    provenance: SURROGATE
+    expectation: >
+      Probably much larger, ~8-15 meV [REASONED]: in NiO the 180 deg Ni2+-O-Ni2+ superexchange is
+      |J2| = 19.01 meV (inelastic neutron scattering, S = 1, single-counted bonds; Hutchings &
+      Samuelsen, PRB 6, 3447 (1972)), DFT+U gives 14.7-19.4 meV (Chatterji et al., PRB 79, 172403
+      (2009)), and the ~154 deg R3c tilt (Kubel & Schmid 1990) attenuates it. This is the real threat
+      to Fe dominance: with J1(Fe-Ni) = 2.2 meV, any J1(Ni-Ni) > 5.5 meV breaks it and the example
+      refuses to run. The placeholder is deliberately NOT raised to the estimate (decision 16a).
+
+  - name: min_rho_rel
+    values: {Bulk_0pct: 0.30, Comp_0_5pct: 0.55, Tens_0_5pct: 0.40}
+    provenance: SURROGATE
+    interpretation: >
+      Exchange-stiffness floors relative to undoped BiFeO3, best read as a margin for long-range AFM
+      order surviving dilution (bulk T_N ~ 640-650 K). Not a cycloid-unwinding criterion.
+    counter_evidence: >
+      Gross et al., Nature 549, 252 (2017): the cycloid persists in BFO(001) on DyScO3(110) at ~0.4%
+      compressive strain (lambda = 70.6 +/- 1.4 nm); strain acts through single-ion anisotropy.
+
+  - name: shannon_radii_A
+    provenance: LIT
+    source: "R. D. Shannon, Acta Cryst. A32, 751-767 (1976)"
+    values: {O2-_VI: 1.40, Fe3+_VI_HS: 0.645, Ni2+_VI: 0.690, Ti4+_VI: 0.605, Zr4+_VI: 0.720, Bi3+_VIII: 1.17}
+    caveat: >
+      No CN12 Bi3+ radius exists, and the 6s2 lone pair makes BiFeO3's cell 1.03x LaFeO3's. With
+      CN8 Bi3+ the bulk tolerance factor is t = 0.8886, so the Goldschmidt gate (t >= 0.878) is a
+      window relative to bulk, not an absolute perovskite-stability threshold.
+    test_suite_note: "tests/test_equivalence.cpp uses an arbitrary A-site radius of 1.38 A as a synthetic constant."
+
+geometry:
+  - name: pseudo_cubic_B_cell
+    provenance: CONVENTION
+    value: {a_pc_A: 3.96, alpha_pc_deg: 89.4, supercell: [4, 2, 2]}
+    spglib_group: "R-3m (centrosymmetric)"
+    caveat: >
+      Real BiFeO3 is polar R3c. With a single B sublattice, symmetry breaking merges motifs related
+      by inversion. That is consistent with this model (all gates and the stiffness are
+      inversion-invariant) but not with any polar observable.
+  - name: R3c_bulk_structure
+    provenance: LIT
+    source: "F. Kubel & H. Schmid, Acta Cryst. B46, 698-702 (1990), Tables 1-3 (294 K); Palewicz et al., Acta Cryst. B63, 537 (2007)"
+    a_hex_A: 5.57874
+    c_hex_A: 13.8688
+    a_rh_A: 5.6343
+    alpha_rh_deg: 59.348
+    wyckoff_hex: {Bi: [0, 0, 0], Fe: [0, 0, 0.22077], O: [0.4428, 0.0187, 0.9520]}
+    fe_o_fe_angle_deg: "154.1 (XRD 294 K), 155.3 (ND RT)"
+    status: "Not used yet; see TODO.md (real R3c cell with fixed Bi/O sublattices)."
+
+open_questions:
+  - "J1(Fe-Ni), J1(Ni-Ni): sign and magnitude (four-state DFT+U)"
+  - "Defect valence stability (Ni3+/Fe4+) and competing phases (Bi2Fe4O9, NiFe2O4, NiO, Bi4Ti3O12, ZrO2, TiO2): energy above hull"

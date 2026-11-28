@@ -1,0 +1,12 @@
+# Build output
+build/
+dist/
+*.egg-info/
+__pycache__/
+*.pyc
+
+# Not part of the project: reference PDFs (copyrighted) and local audit tooling
+Journal References/
+freeman_context*.txt
+dump_for_freeman.sh
+structure.txt
