@@ -70,7 +70,8 @@ J_MATRIX = np.array([
 PAIR_WEIGHT = J_MATRIX * np.outer(SPINS, SPINS)  # W_ab = |J_ab| S_a S_b (meV)
 
 
-def four_state_exchange(e_uu: float, e_dd: float, e_ud: float, e_du: float, s_i: float, s_j: float) -> float:
+def four_state_exchange(e_uu: float, e_dd: float, e_ud: float, e_du: float, s_i: float, s_j: float,
+                        n_bonds: int = 1) -> float:
     """
     Exchange J_ij from four collinear DFT+U total energies (four-state method; Xiang et al., PRB 84,
     224429 (2011), as reviewed in Song et al., Natl. Sci. Rev. 6, 642 (2019), Eqs. 6-7). Only the
@@ -81,13 +82,19 @@ def four_state_exchange(e_uu: float, e_dd: float, e_ud: float, e_du: float, s_i:
     Song et al.'s Eq. 7 divides by 4 S^2, which holds only for equal spins. For a mixed pair the
     denominator is 4 S_i S_j (Fe-Ni: 4 * 5/2 * 1 = 10); 4 S^2 would be off by 2.5x either way.
     Pass the classical spins of SPINS (e.g. SPINS[0], SPINS[1] for Fe-Ni).
+
+    n_bonds: how many periodic bonds join sites i and j in the cell. In a small cell one site
+    meets several images of the other (2 in the pseudocubic 2x2x2 cell, 6 in the R3c primitive
+    cell; dft/make_cells.py lists them), and the four-state combination measures their sum.
     """
     energies = (e_uu, e_dd, e_ud, e_du)
     if not all(np.isfinite(e) for e in energies):
         raise ValueError(f"four-state energies must be finite, got {energies}")
     if not (s_i > 0 and s_j > 0 and np.isfinite(s_i) and np.isfinite(s_j)):
         raise ValueError(f"spins must be positive and finite, got S_i = {s_i}, S_j = {s_j}")
-    return (e_uu + e_dd - e_ud - e_du) / (4.0 * s_i * s_j)
+    if not (isinstance(n_bonds, (int, np.integer)) and n_bonds >= 1):
+        raise ValueError(f"n_bonds must be a positive integer, got {n_bonds}")
+    return (e_uu + e_dd - e_ud - e_du) / (4.0 * s_i * s_j * n_bonds)
 
 
 # =====================================================================

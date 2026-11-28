@@ -166,7 +166,9 @@ Ordered by dependency: each item only relies on items above it. Work top to bott
       and a full-enumeration sweep in the dossier: 10,393 -> 179,416 crystals (130k-272k across
       the range), so DFT still matters. The 4x2x2 oracle comparison
       in test_stiffness_oracle and benchmarks/constrained_bfo.py pin the old placeholders
-- [ ] 16. J1(Fe-Ni), J1(Ni-Ni) remain ESTIMATES until DFT+U: four-state (Song et al. 2019), or one
+- [ ] 16. Protocol written for the cluster run (2026-11-28): `docs/dft_protocol.md`, cells generated
+      and checked by `dft/make_cells.py` (charge balance, G-type / AF2 order, bonds per pair).
+      J1(Fe-Ni), J1(Ni-Ni) remain ESTIMATES until DFT+U: four-state (Song et al. 2019), or one
       TB2J magnetic-force-theorem run (SIESTA, MACE/CHGNet-relaxed cell) for all three, in
       relaxed, charge-balanced R3c cells (e.g. Bi8Fe6NiTiO24, Bi8Fe4Ni2Ti2O24; never uncompensated
       Bi8Fe7NiO24) plus competing-phase / energy-above-hull checks. Expectation recorded in the

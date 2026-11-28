@@ -99,8 +99,8 @@ In order of importance:
      a cell containing Fe-Fe, Fe-Ni and Ni-Ni pairs, e.g. with SIESTA, after relaxing the cell with
      a machine-learned potential (MACE-MP-0 or CHGNet). Its sign and double-counting conventions
      differ from this model's and must be converted.
-   - **Effort:** several days of computing on a desktop, or hours on a cluster. Not started (decided
-     2026-11-27).
+   - **Effort:** several days of computing on a desktop, or 1-4 node-days on a cluster.
+     Step-by-step instructions and ready-made cells: `docs/dft_protocol.md` and `dft/`.
 2. **Stability check:** energy above the convex hull against competing phases (Bi2Fe4O9,
    NiFe2O4, NiO, Bi4Ti3O12, ZrO2, TiO2), and whether Ni stays 2+ and Fe 3+.
 3. **Stiffness thresholds** grounded in data, e.g. how much dilution long-range antiferromagnetic

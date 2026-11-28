@@ -72,6 +72,10 @@ def main():
         check(abs(got - j_true) < 1e-9, f"four-state J recovered for S = ({s_i}, {s_j}), J = {j_true}",
               f"got {got}")
     e = [heisenberg(a * 2.5, b * 1.0, 3.7, 0, 0, 0, 0) for a, b in ((1, 1), (-1, -1), (1, -1), (-1, 1))]
+    # Two periodic bonds between i and j (small cell): the energies carry 2 J, n_bonds=2 recovers J
+    e2 = [2 * heisenberg(a * 2.5, b * 1.0, 3.7, 0, 0, 0, 0) for a, b in ((1, 1), (-1, -1), (1, -1), (-1, 1))]
+    check(abs(bfo.four_state_exchange(*e2, 2.5, 1.0, n_bonds=2) - 3.7) < 1e-12,
+          "four-state J with two periodic bonds between the pair (n_bonds=2)")
     check(abs((e[0] + e[1] - e[2] - e[3]) / (4 * 2.5 ** 2) - 3.7) > 1,
           "Eq. 7's 4 S^2 would be wrong for Fe-Ni (the case four_state_exchange corrects)")
 

@@ -1,0 +1,1710 @@
+{
+ "nio_af2": {
+  "formula": "Ni2O2",
+  "n_atoms": 4,
+  "lattice_abc_A": [
+   5.11588,
+   5.11588,
+   5.11588
+  ],
+  "lattice_angles_deg": [
+   33.557,
+   33.557,
+   33.557
+  ],
+  "magnetic_sites": [
+   {
+    "index": 0,
+    "species": "Ni",
+    "initial_moment_muB": 1.7,
+    "sublattice": 1
+   },
+   {
+    "index": 1,
+    "species": "Ni",
+    "initial_moment_muB": -1.7,
+    "sublattice": -1
+   }
+  ],
+  "nn_pairs": [
+   {
+    "i": 0,
+    "j": 1,
+    "species": "Ni-Ni",
+    "n_bonds": 6,
+    "images": [
+     [
+      -2,
+      0,
+      1
+     ],
+     [
+      0,
+      -2,
+      1
+     ],
+     [
+      0,
+      0,
+      -1
+     ],
+     [
+      1,
+      -1,
+      0
+     ],
+     [
+      -1,
+      1,
+      0
+     ],
+     [
+      -1,
+      -1,
+      2
+     ]
+    ],
+    "distances_A": [
+     4.1771,
+     4.1771,
+     4.1771,
+     4.1771,
+     4.1771,
+     4.1771
+    ]
+   }
+  ]
+ },
+ "bfo_prim": {
+  "formula": "Fe2Bi2O6",
+  "n_atoms": 10,
+  "lattice_abc_A": [
+   5.63433,
+   5.63433,
+   5.63433
+  ],
+  "lattice_angles_deg": [
+   59.348,
+   59.348,
+   59.348
+  ],
+  "magnetic_sites": [
+   {
+    "index": 2,
+    "species": "Fe",
+    "initial_moment_muB": 4.0,
+    "sublattice": 1
+   },
+   {
+    "index": 3,
+    "species": "Fe",
+    "initial_moment_muB": -4.0,
+    "sublattice": -1
+   }
+  ],
+  "nn_pairs": [
+   {
+    "i": 2,
+    "j": 3,
+    "species": "Fe-Fe",
+    "n_bonds": 6,
+    "images": [
+     [
+      0,
+      1,
+      1
+     ],
+     [
+      0,
+      1,
+      0
+     ],
+     [
+      0,
+      0,
+      1
+     ],
+     [
+      1,
+      0,
+      1
+     ],
+     [
+      1,
+      0,
+      0
+     ],
+     [
+      1,
+      1,
+      0
+     ]
+    ],
+    "distances_A": [
+     3.9645,
+     3.9645,
+     3.9645,
+     3.9645,
+     3.9645,
+     3.9645
+    ]
+   }
+  ]
+ },
+ "bfo_prim_fm": {
+  "formula": "Fe2Bi2O6",
+  "n_atoms": 10,
+  "lattice_abc_A": [
+   5.63433,
+   5.63433,
+   5.63433
+  ],
+  "lattice_angles_deg": [
+   59.348,
+   59.348,
+   59.348
+  ],
+  "magnetic_sites": [
+   {
+    "index": 2,
+    "species": "Fe",
+    "initial_moment_muB": 4.0,
+    "sublattice": 1
+   },
+   {
+    "index": 3,
+    "species": "Fe",
+    "initial_moment_muB": 4.0,
+    "sublattice": -1
+   }
+  ],
+  "nn_pairs": [
+   {
+    "i": 2,
+    "j": 3,
+    "species": "Fe-Fe",
+    "n_bonds": 6,
+    "images": [
+     [
+      0,
+      1,
+      1
+     ],
+     [
+      0,
+      1,
+      0
+     ],
+     [
+      0,
+      0,
+      1
+     ],
+     [
+      1,
+      0,
+      1
+     ],
+     [
+      1,
+      0,
+      0
+     ],
+     [
+      1,
+      1,
+      0
+     ]
+    ],
+    "distances_A": [
+     3.9645,
+     3.9645,
+     3.9645,
+     3.9645,
+     3.9645,
+     3.9645
+    ]
+   }
+  ]
+ },
+ "bfo_pc_undoped": {
+  "formula": "Fe8Bi8O24",
+  "n_atoms": 40,
+  "lattice_abc_A": [
+   7.92893,
+   7.92893,
+   7.92893
+  ],
+  "lattice_angles_deg": [
+   89.432,
+   89.432,
+   89.432
+  ],
+  "magnetic_sites": [
+   {
+    "index": 8,
+    "species": "Fe",
+    "initial_moment_muB": 4.0,
+    "sublattice": 1,
+    "pseudocubic_grid": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "index": 9,
+    "species": "Fe",
+    "initial_moment_muB": 4.0,
+    "sublattice": 1,
+    "pseudocubic_grid": [
+     1,
+     1,
+     0
+    ]
+   },
+   {
+    "index": 10,
+    "species": "Fe",
+    "initial_moment_muB": 4.0,
+    "sublattice": 1,
+    "pseudocubic_grid": [
+     1,
+     0,
+     1
+    ]
+   },
+   {
+    "index": 11,
+    "species": "Fe",
+    "initial_moment_muB": 4.0,
+    "sublattice": 1,
+    "pseudocubic_grid": [
+     0,
+     1,
+     1
+    ]
+   },
+   {
+    "index": 12,
+    "species": "Fe",
+    "initial_moment_muB": -4.0,
+    "sublattice": -1,
+    "pseudocubic_grid": [
+     0,
+     1,
+     0
+    ]
+   },
+   {
+    "index": 13,
+    "species": "Fe",
+    "initial_moment_muB": -4.0,
+    "sublattice": -1,
+    "pseudocubic_grid": [
+     1,
+     0,
+     0
+    ]
+   },
+   {
+    "index": 14,
+    "species": "Fe",
+    "initial_moment_muB": -4.0,
+    "sublattice": -1,
+    "pseudocubic_grid": [
+     1,
+     1,
+     1
+    ]
+   },
+   {
+    "index": 15,
+    "species": "Fe",
+    "initial_moment_muB": -4.0,
+    "sublattice": -1,
+    "pseudocubic_grid": [
+     0,
+     0,
+     1
+    ]
+   }
+  ],
+  "nn_pairs": [
+   {
+    "i": 8,
+    "j": 13,
+    "species": "Fe-Fe",
+    "n_bonds": 2,
+    "images": [
+     [
+      1,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0
+     ]
+    ],
+    "distances_A": [
+     3.9645,
+     3.9645
+    ]
+   },
+   {
+    "i": 8,
+    "j": 12,
+    "species": "Fe-Fe",
+    "n_bonds": 2,
+    "images": [
+     [
+      0,
+      -1,
+      0
+     ],
+     [
+      0,
+      0,
+      0
+     ]
+    ],
+    "distances_A": [
+     3.9645,
+     3.9645
+    ]
+   },
+   {
+    "i": 8,
+    "j": 15,
+    "species": "Fe-Fe",
+    "n_bonds": 2,
+    "images": [
+     [
+      0,
+      0,
+      -1
+     ],
+     [
+      0,
+      0,
+      0
+     ]
+    ],
+    "distances_A": [
+     3.9645,
+     3.9645
+    ]
+   },
+   {
+    "i": 9,
+    "j": 12,
+    "species": "Fe-Fe",
+    "n_bonds": 2,
+    "images": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      -1,
+      0,
+      0
+     ]
+    ],
+    "distances_A": [
+     3.9645,
+     3.9645
+    ]
+   },
+   {
+    "i": 9,
+    "j": 13,
+    "species": "Fe-Fe",
+    "n_bonds": 2,
+    "images": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      1,
+      0
+     ]
+    ],
+    "distances_A": [
+     3.9645,
+     3.9645
+    ]
+   },
+   {
+    "i": 9,
+    "j": 14,
+    "species": "Fe-Fe",
+    "n_bonds": 2,
+    "images": [
+     [
+      0,
+      0,
+      -1
+     ],
+     [
+      0,
+      0,
+      0
+     ]
+    ],
+    "distances_A": [
+     3.9645,
+     3.9645
+    ]
+   },
+   {
+    "i": 10,
+    "j": 15,
+    "species": "Fe-Fe",
+    "n_bonds": 2,
+    "images": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      -1,
+      0,
+      0
+     ]
+    ],
+    "distances_A": [
+     3.9645,
+     3.9645
+    ]
+   },
+   {
+    "i": 10,
+    "j": 14,
+    "species": "Fe-Fe",
+    "n_bonds": 2,
+    "images": [
+     [
+      0,
+      -1,
+      0
+     ],
+     [
+      0,
+      0,
+      0
+     ]
+    ],
+    "distances_A": [
+     3.9645,
+     3.9645
+    ]
+   },
+   {
+    "i": 10,
+    "j": 13,
+    "species": "Fe-Fe",
+    "n_bonds": 2,
+    "images": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      1
+     ]
+    ],
+    "distances_A": [
+     3.9645,
+     3.9645
+    ]
+   },
+   {
+    "i": 11,
+    "j": 14,
+    "species": "Fe-Fe",
+    "n_bonds": 2,
+    "images": [
+     [
+      1,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0
+     ]
+    ],
+    "distances_A": [
+     3.9645,
+     3.9645
+    ]
+   },
+   {
+    "i": 11,
+    "j": 15,
+    "species": "Fe-Fe",
+    "n_bonds": 2,
+    "images": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      1,
+      0
+     ]
+    ],
+    "distances_A": [
+     3.9645,
+     3.9645
+    ]
+   },
+   {
+    "i": 11,
+    "j": 12,
+    "species": "Fe-Fe",
+    "n_bonds": 2,
+    "images": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      1
+     ]
+    ],
+    "distances_A": [
+     3.9645,
+     3.9645
+    ]
+   }
+  ]
+ },
+ "bfo_pc_feni": {
+  "formula": "Ti1Fe6Ni1Bi8O24",
+  "n_atoms": 40,
+  "lattice_abc_A": [
+   7.92893,
+   7.92893,
+   7.92893
+  ],
+  "lattice_angles_deg": [
+   89.432,
+   89.432,
+   89.432
+  ],
+  "magnetic_sites": [
+   {
+    "index": 8,
+    "species": "Ni",
+    "initial_moment_muB": 1.7,
+    "sublattice": 1,
+    "pseudocubic_grid": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "index": 9,
+    "species": "Fe",
+    "initial_moment_muB": 4.0,
+    "sublattice": 1,
+    "pseudocubic_grid": [
+     1,
+     1,
+     0
+    ]
+   },
+   {
+    "index": 10,
+    "species": "Fe",
+    "initial_moment_muB": 4.0,
+    "sublattice": 1,
+    "pseudocubic_grid": [
+     1,
+     0,
+     1
+    ]
+   },
+   {
+    "index": 11,
+    "species": "Fe",
+    "initial_moment_muB": 4.0,
+    "sublattice": 1,
+    "pseudocubic_grid": [
+     0,
+     1,
+     1
+    ]
+   },
+   {
+    "index": 12,
+    "species": "Fe",
+    "initial_moment_muB": -4.0,
+    "sublattice": -1,
+    "pseudocubic_grid": [
+     0,
+     1,
+     0
+    ]
+   },
+   {
+    "index": 13,
+    "species": "Fe",
+    "initial_moment_muB": -4.0,
+    "sublattice": -1,
+    "pseudocubic_grid": [
+     1,
+     0,
+     0
+    ]
+   },
+   {
+    "index": 14,
+    "species": "Ti",
+    "initial_moment_muB": 0.0,
+    "sublattice": -1,
+    "pseudocubic_grid": [
+     1,
+     1,
+     1
+    ]
+   },
+   {
+    "index": 15,
+    "species": "Fe",
+    "initial_moment_muB": -4.0,
+    "sublattice": -1,
+    "pseudocubic_grid": [
+     0,
+     0,
+     1
+    ]
+   }
+  ],
+  "nn_pairs": [
+   {
+    "i": 8,
+    "j": 13,
+    "species": "Ni-Fe",
+    "n_bonds": 2,
+    "images": [
+     [
+      1,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0
+     ]
+    ],
+    "distances_A": [
+     3.9645,
+     3.9645
+    ]
+   },
+   {
+    "i": 8,
+    "j": 12,
+    "species": "Ni-Fe",
+    "n_bonds": 2,
+    "images": [
+     [
+      0,
+      -1,
+      0
+     ],
+     [
+      0,
+      0,
+      0
+     ]
+    ],
+    "distances_A": [
+     3.9645,
+     3.9645
+    ]
+   },
+   {
+    "i": 8,
+    "j": 15,
+    "species": "Ni-Fe",
+    "n_bonds": 2,
+    "images": [
+     [
+      0,
+      0,
+      -1
+     ],
+     [
+      0,
+      0,
+      0
+     ]
+    ],
+    "distances_A": [
+     3.9645,
+     3.9645
+    ]
+   },
+   {
+    "i": 9,
+    "j": 12,
+    "species": "Fe-Fe",
+    "n_bonds": 2,
+    "images": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      -1,
+      0,
+      0
+     ]
+    ],
+    "distances_A": [
+     3.9645,
+     3.9645
+    ]
+   },
+   {
+    "i": 9,
+    "j": 13,
+    "species": "Fe-Fe",
+    "n_bonds": 2,
+    "images": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      1,
+      0
+     ]
+    ],
+    "distances_A": [
+     3.9645,
+     3.9645
+    ]
+   },
+   {
+    "i": 9,
+    "j": 14,
+    "species": "Fe-Ti",
+    "n_bonds": 2,
+    "images": [
+     [
+      0,
+      0,
+      -1
+     ],
+     [
+      0,
+      0,
+      0
+     ]
+    ],
+    "distances_A": [
+     3.9645,
+     3.9645
+    ]
+   },
+   {
+    "i": 10,
+    "j": 15,
+    "species": "Fe-Fe",
+    "n_bonds": 2,
+    "images": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      -1,
+      0,
+      0
+     ]
+    ],
+    "distances_A": [
+     3.9645,
+     3.9645
+    ]
+   },
+   {
+    "i": 10,
+    "j": 14,
+    "species": "Fe-Ti",
+    "n_bonds": 2,
+    "images": [
+     [
+      0,
+      -1,
+      0
+     ],
+     [
+      0,
+      0,
+      0
+     ]
+    ],
+    "distances_A": [
+     3.9645,
+     3.9645
+    ]
+   },
+   {
+    "i": 10,
+    "j": 13,
+    "species": "Fe-Fe",
+    "n_bonds": 2,
+    "images": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      1
+     ]
+    ],
+    "distances_A": [
+     3.9645,
+     3.9645
+    ]
+   },
+   {
+    "i": 11,
+    "j": 14,
+    "species": "Fe-Ti",
+    "n_bonds": 2,
+    "images": [
+     [
+      1,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0
+     ]
+    ],
+    "distances_A": [
+     3.9645,
+     3.9645
+    ]
+   },
+   {
+    "i": 11,
+    "j": 15,
+    "species": "Fe-Fe",
+    "n_bonds": 2,
+    "images": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      1,
+      0
+     ]
+    ],
+    "distances_A": [
+     3.9645,
+     3.9645
+    ]
+   },
+   {
+    "i": 11,
+    "j": 12,
+    "species": "Fe-Fe",
+    "n_bonds": 2,
+    "images": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      1
+     ]
+    ],
+    "distances_A": [
+     3.9645,
+     3.9645
+    ]
+   }
+  ]
+ },
+ "bfo_pc_nini": {
+  "formula": "Ti2Fe4Ni2Bi8O24",
+  "n_atoms": 40,
+  "lattice_abc_A": [
+   7.92893,
+   7.92893,
+   7.92893
+  ],
+  "lattice_angles_deg": [
+   89.432,
+   89.432,
+   89.432
+  ],
+  "magnetic_sites": [
+   {
+    "index": 8,
+    "species": "Ni",
+    "initial_moment_muB": 1.7,
+    "sublattice": 1,
+    "pseudocubic_grid": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "index": 9,
+    "species": "Fe",
+    "initial_moment_muB": 4.0,
+    "sublattice": 1,
+    "pseudocubic_grid": [
+     1,
+     1,
+     0
+    ]
+   },
+   {
+    "index": 10,
+    "species": "Fe",
+    "initial_moment_muB": 4.0,
+    "sublattice": 1,
+    "pseudocubic_grid": [
+     1,
+     0,
+     1
+    ]
+   },
+   {
+    "index": 11,
+    "species": "Ti",
+    "initial_moment_muB": 0.0,
+    "sublattice": 1,
+    "pseudocubic_grid": [
+     0,
+     1,
+     1
+    ]
+   },
+   {
+    "index": 12,
+    "species": "Fe",
+    "initial_moment_muB": -4.0,
+    "sublattice": -1,
+    "pseudocubic_grid": [
+     0,
+     1,
+     0
+    ]
+   },
+   {
+    "index": 13,
+    "species": "Ni",
+    "initial_moment_muB": -1.7,
+    "sublattice": -1,
+    "pseudocubic_grid": [
+     1,
+     0,
+     0
+    ]
+   },
+   {
+    "index": 14,
+    "species": "Ti",
+    "initial_moment_muB": 0.0,
+    "sublattice": -1,
+    "pseudocubic_grid": [
+     1,
+     1,
+     1
+    ]
+   },
+   {
+    "index": 15,
+    "species": "Fe",
+    "initial_moment_muB": -4.0,
+    "sublattice": -1,
+    "pseudocubic_grid": [
+     0,
+     0,
+     1
+    ]
+   }
+  ],
+  "nn_pairs": [
+   {
+    "i": 8,
+    "j": 13,
+    "species": "Ni-Ni",
+    "n_bonds": 2,
+    "images": [
+     [
+      1,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0
+     ]
+    ],
+    "distances_A": [
+     3.9645,
+     3.9645
+    ]
+   },
+   {
+    "i": 8,
+    "j": 12,
+    "species": "Ni-Fe",
+    "n_bonds": 2,
+    "images": [
+     [
+      0,
+      -1,
+      0
+     ],
+     [
+      0,
+      0,
+      0
+     ]
+    ],
+    "distances_A": [
+     3.9645,
+     3.9645
+    ]
+   },
+   {
+    "i": 8,
+    "j": 15,
+    "species": "Ni-Fe",
+    "n_bonds": 2,
+    "images": [
+     [
+      0,
+      0,
+      -1
+     ],
+     [
+      0,
+      0,
+      0
+     ]
+    ],
+    "distances_A": [
+     3.9645,
+     3.9645
+    ]
+   },
+   {
+    "i": 9,
+    "j": 12,
+    "species": "Fe-Fe",
+    "n_bonds": 2,
+    "images": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      -1,
+      0,
+      0
+     ]
+    ],
+    "distances_A": [
+     3.9645,
+     3.9645
+    ]
+   },
+   {
+    "i": 9,
+    "j": 13,
+    "species": "Fe-Ni",
+    "n_bonds": 2,
+    "images": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      1,
+      0
+     ]
+    ],
+    "distances_A": [
+     3.9645,
+     3.9645
+    ]
+   },
+   {
+    "i": 9,
+    "j": 14,
+    "species": "Fe-Ti",
+    "n_bonds": 2,
+    "images": [
+     [
+      0,
+      0,
+      -1
+     ],
+     [
+      0,
+      0,
+      0
+     ]
+    ],
+    "distances_A": [
+     3.9645,
+     3.9645
+    ]
+   },
+   {
+    "i": 10,
+    "j": 15,
+    "species": "Fe-Fe",
+    "n_bonds": 2,
+    "images": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      -1,
+      0,
+      0
+     ]
+    ],
+    "distances_A": [
+     3.9645,
+     3.9645
+    ]
+   },
+   {
+    "i": 10,
+    "j": 14,
+    "species": "Fe-Ti",
+    "n_bonds": 2,
+    "images": [
+     [
+      0,
+      -1,
+      0
+     ],
+     [
+      0,
+      0,
+      0
+     ]
+    ],
+    "distances_A": [
+     3.9645,
+     3.9645
+    ]
+   },
+   {
+    "i": 10,
+    "j": 13,
+    "species": "Fe-Ni",
+    "n_bonds": 2,
+    "images": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      1
+     ]
+    ],
+    "distances_A": [
+     3.9645,
+     3.9645
+    ]
+   },
+   {
+    "i": 11,
+    "j": 14,
+    "species": "Ti-Ti",
+    "n_bonds": 2,
+    "images": [
+     [
+      1,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0
+     ]
+    ],
+    "distances_A": [
+     3.9645,
+     3.9645
+    ]
+   },
+   {
+    "i": 11,
+    "j": 15,
+    "species": "Ti-Fe",
+    "n_bonds": 2,
+    "images": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      1,
+      0
+     ]
+    ],
+    "distances_A": [
+     3.9645,
+     3.9645
+    ]
+   },
+   {
+    "i": 11,
+    "j": 12,
+    "species": "Ti-Fe",
+    "n_bonds": 2,
+    "images": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      1
+     ]
+    ],
+    "distances_A": [
+     3.9645,
+     3.9645
+    ]
+   }
+  ]
+ },
+ "bfo_pc_feni_tinn": {
+  "formula": "Ti1Fe6Ni1Bi8O24",
+  "n_atoms": 40,
+  "lattice_abc_A": [
+   7.92893,
+   7.92893,
+   7.92893
+  ],
+  "lattice_angles_deg": [
+   89.432,
+   89.432,
+   89.432
+  ],
+  "magnetic_sites": [
+   {
+    "index": 8,
+    "species": "Ni",
+    "initial_moment_muB": 1.7,
+    "sublattice": 1,
+    "pseudocubic_grid": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "index": 9,
+    "species": "Fe",
+    "initial_moment_muB": 4.0,
+    "sublattice": 1,
+    "pseudocubic_grid": [
+     1,
+     1,
+     0
+    ]
+   },
+   {
+    "index": 10,
+    "species": "Fe",
+    "initial_moment_muB": 4.0,
+    "sublattice": 1,
+    "pseudocubic_grid": [
+     1,
+     0,
+     1
+    ]
+   },
+   {
+    "index": 11,
+    "species": "Fe",
+    "initial_moment_muB": 4.0,
+    "sublattice": 1,
+    "pseudocubic_grid": [
+     0,
+     1,
+     1
+    ]
+   },
+   {
+    "index": 12,
+    "species": "Fe",
+    "initial_moment_muB": -4.0,
+    "sublattice": -1,
+    "pseudocubic_grid": [
+     0,
+     1,
+     0
+    ]
+   },
+   {
+    "index": 13,
+    "species": "Fe",
+    "initial_moment_muB": -4.0,
+    "sublattice": -1,
+    "pseudocubic_grid": [
+     1,
+     0,
+     0
+    ]
+   },
+   {
+    "index": 14,
+    "species": "Fe",
+    "initial_moment_muB": -4.0,
+    "sublattice": -1,
+    "pseudocubic_grid": [
+     1,
+     1,
+     1
+    ]
+   },
+   {
+    "index": 15,
+    "species": "Ti",
+    "initial_moment_muB": 0.0,
+    "sublattice": -1,
+    "pseudocubic_grid": [
+     0,
+     0,
+     1
+    ]
+   }
+  ],
+  "nn_pairs": [
+   {
+    "i": 8,
+    "j": 13,
+    "species": "Ni-Fe",
+    "n_bonds": 2,
+    "images": [
+     [
+      1,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0
+     ]
+    ],
+    "distances_A": [
+     3.9645,
+     3.9645
+    ]
+   },
+   {
+    "i": 8,
+    "j": 12,
+    "species": "Ni-Fe",
+    "n_bonds": 2,
+    "images": [
+     [
+      0,
+      -1,
+      0
+     ],
+     [
+      0,
+      0,
+      0
+     ]
+    ],
+    "distances_A": [
+     3.9645,
+     3.9645
+    ]
+   },
+   {
+    "i": 8,
+    "j": 15,
+    "species": "Ni-Ti",
+    "n_bonds": 2,
+    "images": [
+     [
+      0,
+      0,
+      -1
+     ],
+     [
+      0,
+      0,
+      0
+     ]
+    ],
+    "distances_A": [
+     3.9645,
+     3.9645
+    ]
+   },
+   {
+    "i": 9,
+    "j": 12,
+    "species": "Fe-Fe",
+    "n_bonds": 2,
+    "images": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      -1,
+      0,
+      0
+     ]
+    ],
+    "distances_A": [
+     3.9645,
+     3.9645
+    ]
+   },
+   {
+    "i": 9,
+    "j": 13,
+    "species": "Fe-Fe",
+    "n_bonds": 2,
+    "images": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      1,
+      0
+     ]
+    ],
+    "distances_A": [
+     3.9645,
+     3.9645
+    ]
+   },
+   {
+    "i": 9,
+    "j": 14,
+    "species": "Fe-Fe",
+    "n_bonds": 2,
+    "images": [
+     [
+      0,
+      0,
+      -1
+     ],
+     [
+      0,
+      0,
+      0
+     ]
+    ],
+    "distances_A": [
+     3.9645,
+     3.9645
+    ]
+   },
+   {
+    "i": 10,
+    "j": 15,
+    "species": "Fe-Ti",
+    "n_bonds": 2,
+    "images": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      -1,
+      0,
+      0
+     ]
+    ],
+    "distances_A": [
+     3.9645,
+     3.9645
+    ]
+   },
+   {
+    "i": 10,
+    "j": 14,
+    "species": "Fe-Fe",
+    "n_bonds": 2,
+    "images": [
+     [
+      0,
+      -1,
+      0
+     ],
+     [
+      0,
+      0,
+      0
+     ]
+    ],
+    "distances_A": [
+     3.9645,
+     3.9645
+    ]
+   },
+   {
+    "i": 10,
+    "j": 13,
+    "species": "Fe-Fe",
+    "n_bonds": 2,
+    "images": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      1
+     ]
+    ],
+    "distances_A": [
+     3.9645,
+     3.9645
+    ]
+   },
+   {
+    "i": 11,
+    "j": 14,
+    "species": "Fe-Fe",
+    "n_bonds": 2,
+    "images": [
+     [
+      1,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0
+     ]
+    ],
+    "distances_A": [
+     3.9645,
+     3.9645
+    ]
+   },
+   {
+    "i": 11,
+    "j": 15,
+    "species": "Fe-Ti",
+    "n_bonds": 2,
+    "images": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      1,
+      0
+     ]
+    ],
+    "distances_A": [
+     3.9645,
+     3.9645
+    ]
+   },
+   {
+    "i": 11,
+    "j": 12,
+    "species": "Fe-Fe",
+    "n_bonds": 2,
+    "images": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      1
+     ]
+    ],
+    "distances_A": [
+     3.9645,
+     3.9645
+    ]
+   }
+  ]
+ }
+}

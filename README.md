@@ -40,6 +40,7 @@ python -m mat_sat_cas.examples.bfo_spiral_wave --max-solutions 20 --cif-dir moti
 Its physical parameters and their provenance are in `docs/physics_dossier.yaml`; several are
 placeholders, so treat the example as a demonstration of the engine, not as predictions.
 How far the BiFeO3 work has got, and what would make it predictive: `docs/BiFeO3_status.md`.
+Instructions for the DFT calculations it still needs: `docs/dft_protocol.md` (cells in `dft/`).
 
 ## How it compares
 

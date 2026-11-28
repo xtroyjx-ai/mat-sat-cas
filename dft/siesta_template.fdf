@@ -1,0 +1,59 @@
+# SIESTA input template for the mat-sat-cas exchange calculations (docs/dft_protocol.md).
+# Starting point, not a finished input: check every keyword against the manual of the SIESTA
+# version you run (written for SIESTA 5.x), and converge MeshCutoff and the k-mesh yourself.
+#
+# Usage: copy to <cell>.fdf, replace CELL with the cell name, set U_FE / U_NI from the
+# calibration, choose RUN_TYPE (relaxation or single point), then
+#     srun siesta < <cell>.fdf > <cell>.out
+# The geometry, species and initial moments come from dft/make_cells.py.
+
+SystemName   mat-sat-cas exchange: CELL
+SystemLabel  CELL
+%include CELL_geometry.fdf
+
+# --- Exchange-correlation and spin ------------------------------------------------------------
+XC.functional          GGA
+XC.authors             PBEsol           # PBEsol + U reproduces the BiFeO3 lattice better than PBE
+Spin                   polarized        # Collinear; no spin-orbit coupling (DMI is not needed)
+
+# --- DFT+U: Dudarev U_eff on Fe 3d and Ni 3d ---------------------------------------------------
+# REQUIRED, version specific: write the DFTU.Proj block for your SIESTA version (manual section
+# "DFT+U"), with U_eff = U_FE on Fe 3d and U_NI on Ni 3d, J = 0. No U on Ti or Bi.
+# Use the same projector settings and U values in every run, calibration included.
+
+# --- Basis and pseudopotentials ----------------------------------------------------------------
+# PseudoDojo PBEsol norm-conserving (psml), with semicore: Bi 5d, Fe/Ni/Ti 3s 3p
+PAO.BasisSize          DZP
+PAO.EnergyShift        0.005 Ry
+MeshCutoff             400 Ry           # Converge: total-energy differences to < 1 meV/cell
+
+# --- k-points (converge; these are starting values) --------------------------------------------
+# 40-atom pseudocubic cells (~7.9 A): 4 4 4.  10-atom primitive: 6 6 6.  NiO AF2 cell: 8 8 8.
+%block kgrid.MonkhorstPack
+  4 0 0 0.0
+  0 4 0 0.0
+  0 0 4 0.0
+%endblock kgrid.MonkhorstPack
+
+# --- SCF ----------------------------------------------------------------------------------------
+MaxSCFIterations       400
+SCF.DM.Tolerance       1.0e-5
+SCF.Mix                Hamiltonian
+SCF.Mixer.Method       Pulay
+SCF.Mixer.Weight       0.05
+SCF.Mixer.History      8
+ElectronicTemperature  50 K
+
+# --- Run type: uncomment ONE block ------------------------------------------------------------
+# (a) Ionic relaxation at fixed cell (production cells, before the single point)
+# MD.TypeOfRun          CG
+# MD.Steps              300
+# MD.MaxForceTol        0.02 eV/Ang
+# MD.VariableCell       false
+# (b) Single point on the relaxed geometry (what TB2J reads)
+MD.TypeOfRun           CG
+MD.Steps               0
+
+# --- Output needed afterwards -----------------------------------------------------------------
+SaveHS                 true             # Hamiltonian and overlap: TB2J reads them
+WriteMullikenPop       1                # Atomic moments for the checks in docs/dft_protocol.md
