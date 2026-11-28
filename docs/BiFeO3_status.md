@@ -1,10 +1,11 @@
-# BiFeO3 example: status (2026-11-27)
+# BiFeO3 example: status (2026-11-28)
 
 `python/mat_sat_cas/examples/bfo_spiral_wave.py` uses mat-sat-cas to enumerate co-doped BiFeO3
 crystals: Fe3+ sites partly replaced by Ni2+ and the non-magnetic Ti4+ / Zr4+, filtered by
 charge neutrality, a tolerance-factor window, magnetic dilution limits and a spin-stiffness
 requirement. **It is a working demonstration of the engine, not a materials prediction.** Two of
-its magnetic couplings and its stiffness thresholds are placeholders, and the crystal geometry
+its magnetic couplings are estimates rather than calculations, its stiffness thresholds are
+placeholders, and the crystal geometry
 is simplified (details below). Every numerical parameter and its source is listed in
 [`physics_dossier.yaml`](physics_dossier.yaml).
 
@@ -19,7 +20,7 @@ python -m mat_sat_cas.examples.bfo_spiral_wave --max-solutions 20 --cif-dir moti
 | Search: charge, gates, symmetry, stiffness oracle | Done, tested against brute force and independent symmetry counts |
 | Fe-Fe coupling, J1 = 5.30 meV | From literature (Fishman 2017); cross-checked against two neutron studies |
 | Ionic radii | From literature (Shannon 1976) |
-| Fe-Ni and Ni-Ni couplings (2.20, 1.50 meV) | **Placeholders**, need DFT+U calculations |
+| Fe-Ni and Ni-Ni couplings (9.5, 19 meV) | **Estimates** (superexchange scaling from NiO and BiFeO3 data, about +-30%); DFT+U still needed |
 | Stiffness thresholds per strain state | **Placeholders** |
 | Crystal geometry | **Simplified**: pseudo-cubic cell, not the real polar R3c structure |
 | Thermodynamic stability of the doped crystals | **Not checked** |
@@ -51,16 +52,21 @@ python -m mat_sat_cas.examples.bfo_spiral_wave --max-solutions 20 --cif-dir moti
 
 ## Current results
 
-A full enumeration takes about 15 s and returns **10,393 symmetry-distinct crystals**. Every one
-was checked by the stiffness calculation, and 103,988 partial assignments were ruled out early.
+A full enumeration takes about 3 minutes and returns **179,416 symmetry-distinct crystals**.
+Every one was checked by the stiffness calculation, and 425,511 partial assignments were ruled out
+early.
 
 | | |
 |---|---|
-| By strain state | bulk 9,322, tensile 1,054, compressive 17 |
-| Compositions | 14 distinct; most have 10 Fe, 3 Ni, 3 Ti/Zr (8,793), then 12 Fe, 2 Ni, 2 Ti/Zr (1,520) |
+| By strain state | bulk 147,817, tensile 30,565, compressive 1,034 |
+| Compositions | 18 distinct; mostly 8 Fe, 4 Ni, 4 Ti/Zr (87,000), then 6 Fe, 5 Ni, 5 Ti/Zr |
+| By Ni count | 0: 3, 1: 48, 2: 2,465, 3: 30,921, 4: 110,990, 5: 34,989 |
 
-These numbers depend directly on the placeholder couplings and thresholds, so they say how the
-search behaves, not which crystals are good.
+With the earlier placeholder couplings (2.2 and 1.5 meV) the same search gave 10,393 crystals,
+all of which are still in this set. The count is sensitive to J(Ni-Ni): across its estimated range
+(15-23 meV) it runs from 130,000 to 272,000 (sweep in the dossier). Together with the placeholder
+stiffness thresholds, that makes these numbers a statement about how the search behaves, not about
+which crystals are good.
 
 ## What has been verified
 
@@ -84,11 +90,16 @@ In order of importance:
    - **Cells:** relaxed, charge-balanced R3c supercells such as Bi8Fe6NiTiO24 and
      Bi8Fe4Ni2Ti2O24. Never use Bi8Fe7NiO24 without a co-dopant: it creates a spurious hole and
      misleading ferrimagnetism.
-   - **Expectation:** Fe-Ni antiferromagnetic. Ni-Ni probably 8-15 meV (NiO: 19 meV), well above
-     the 1.5 meV placeholder.
+   - **Expectation:** Fe-Ni antiferromagnetic. The current estimates are J(Fe-Ni) ~ 9.5 meV and
+     J(Ni-Ni) ~ 19 meV (15-23), about +-30%.
    - **Risk:** the stiffness pruning requires Fe to stay the strongest coupling partner,
-     J(Fe-Ni) >= 0.4 J(Ni-Ni). If real values break that, the example stops with an error by
-     design rather than solving a wrong model.
+     J(Fe-Ni) >= 0.4 J(Ni-Ni), and the stiffness bound needs W(Fe,Ni) <= (W(Fe,Fe) + W(Ni,Ni)) / 2.
+     A J(Fe-Ni) 30% off the estimate in either direction breaks one of them; the example then
+     stops with an error by design rather than solving a wrong model.
+   - **Cheaper route:** TB2J (magnetic force theorem) gets all three couplings from one DFT run of
+     a cell containing Fe-Fe, Fe-Ni and Ni-Ni pairs, e.g. with SIESTA, after relaxing the cell with
+     a machine-learned potential (MACE-MP-0 or CHGNet). Its sign and double-counting conventions
+     differ from this model's and must be converted.
    - **Effort:** several days of computing on a desktop, or hours on a cluster. Not started (decided
      2026-11-27).
 2. **Stability check:** energy above the convex hull against competing phases (Bi2Fe4O9,

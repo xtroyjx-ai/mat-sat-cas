@@ -64,6 +64,10 @@ The problem is the BiFeO3 example (`python/mat_sat_cas/examples/bfo_spiral_wave.
 - no Zr-Zr neighbours;
 - a minimum spin stiffness computed on the bond graph.
 
+The benchmark uses the example's couplings as of 2026-11-27 (J(Fe-Ni) = 2.2, J(Ni-Ni) = 1.5 meV,
+pinned in `constrained_bfo.py`). The example has since moved to estimates that let about 17x more
+crystals through, which makes both routes slower but leaves the comparison's logic unchanged.
+
 It was solved two ways:
 
 1. **mat-sat-cas, constraints inside the search:** 10,393 crystals in **13.0 s**.

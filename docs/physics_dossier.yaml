@@ -4,6 +4,8 @@
 # provenance:
 #   LIT        value taken from the cited paper (from the user's literature review, 2026-11-26;
 #              page/table references as reported there, not re-checked against the PDFs here)
+#   ESTIMATE   derived here from literature values by a stated physical argument (not measured or
+#              computed for this material); carries an explicit uncertainty; replace with DFT
 #   SURROGATE  placeholder with no literature or DFT backing; replace before drawing conclusions
 #   CONVENTION a modelling choice, documented so it is applied consistently
 
@@ -40,9 +42,25 @@ parameters:
     history: "Was 4.50 meV with classical S = 5/2, mixing conventions (-15% on W(Fe-Fe)). Corrected 2026-11-26."
 
   - name: J1_Fe_Ni
-    value: 2.20
+    value: 9.5
     unit: meV
-    provenance: SURROGATE
+    provenance: ESTIMATE
+    estimate: >
+      Fe3+ (d5) and Ni2+ (d8) share only the sigma path (half-filled eg - O 2p - half-filled eg);
+      Ni's full t2g shell removes the antiferromagnetic pi paths that Fe-Fe also has. Bond
+      energies W = J S_a S_b along one shared path combine roughly as a geometric mean:
+      W(Fe,Ni) ~ sqrt(W_sigma(Fe,Fe) W(Ni,Ni)) = sqrt(30.4 x 19) = 24 meV, so
+      J(Fe-Ni) = W / (5/2 x 1) = 9.5 meV. Range for J(Ni-Ni) = 15-23 meV: 8.5-10.5 meV.
+    uncertainty: >
+      About +-30%, probably biased slightly high: the geometric mean assumes similar O
+      charge-transfer energies for Fe3+ and Ni2+ (they differ), and hopping from Ni's full t2g into
+      Fe's half-filled t2g adds a weak ferromagnetic term that this ignores.
+    sigma_share_of_W_FeFe: >
+      W(Fe,Fe) = 5.30 x 2.5^2 = 33.1 meV. Each of the two pi paths of a straight Fe-O-Fe bond is
+      worth (t_pdpi / t_pdsigma)^4 = 0.46^4 = 0.045 of the sigma path (Harrison's hopping ratio),
+      so the sigma share is 33.1 / 1.09 = 30.4 meV.
+    source: "Estimate from a chat with Claude (2026-11-28), arithmetic re-checked here"
+    history: "2.20 meV SURROGATE placeholder until 2026-11-28 (about 4x too small by this estimate)."
     replace_with: "four-state DFT+U (see four_state_method below) in relaxed, charge-balanced R3c BiFeO3"
     four_state_method:
       source: >
@@ -90,16 +108,42 @@ parameters:
       mu_Ni ~ 1.6-1.8 mu_B, mu_Ti ~ 0) before the four spin-state calculations.
 
   - name: J1_Ni_Ni
-    value: 1.50
+    value: 19.0
     unit: meV
-    provenance: SURROGATE
-    expectation: >
-      Probably much larger, ~8-15 meV [REASONED]: in NiO the 180 deg Ni2+-O-Ni2+ superexchange is
-      |J2| = 19.01 meV (inelastic neutron scattering, S = 1, single-counted bonds; Hutchings &
-      Samuelsen, PRB 6, 3447 (1972)), DFT+U gives 14.7-19.4 meV (Chatterji et al., PRB 79, 172403
-      (2009)), and the ~154 deg R3c tilt (Kubel & Schmid 1990) attenuates it. This is the real threat
-      to Fe dominance: with J1(Fe-Ni) = 2.2 meV, any J1(Ni-Ni) > 5.5 meV breaks it and the example
-      refuses to run. The placeholder is deliberately NOT raised to the estimate (decision 16a).
+    provenance: ESTIMATE
+    estimate: >
+      Starts from NiO's measured 180 deg Ni2+-O-Ni2+ superexchange, |J2| = 19.01 meV (inelastic
+      neutron scattering, S = 1, single-counted bonds; Hutchings & Samuelsen, PRB 6, 3447 (1972);
+      DFT+U gives 14.7-19.4 meV, Chatterji et al., PRB 79, 172403 (2009)). BiFeO3's ~154 deg bond
+      angle (Kubel & Schmid 1990) scales the sigma path by cos^2(154 deg) = 0.81, to ~15 meV; Ni-O
+      bonds shorter than NiO's 2.08 A (BiFeO3 B-O averages ~2.03 A) raise it, since exchange goes
+      roughly as length^-14: (2.08 / 2.03)^14 = 1.4, up to ~23 meV. Value taken: the middle, 19 meV.
+    uncertainty: "15-23 meV from the argument above; the actual local Ni-O geometry needs a relaxation"
+    fe_dominance: >
+      With the geometric-mean J(Fe-Ni), dominance W(Fe,Ni) >= W(Ni,Ni) reduces to
+      W(Ni,Ni) <= W_sigma(Fe,Fe) ~ 30 meV, so it fails only if J(Ni-Ni) in BiFeO3 exceeds ~1.6x
+      its NiO value.
+    source: "Estimate from a chat with Claude (2026-11-28), arithmetic re-checked here"
+    history: "1.50 meV SURROGATE placeholder until 2026-11-28 (about 13x too small by this estimate)."
+
+  - name: coupling_sweep_2026_11_28
+    provenance: CONVENTION
+    what: "Full 4x2x2 enumeration of the example at each coupling pair (all other parameters unchanged)"
+    results:
+      - {J_FeNi: 2.20, J_NiNi: 1.5, crystals: 10393, note: "old placeholders"}
+      - {J_FeNi: 8.49, J_NiNi: 15.0, crystals: 130106}
+      - {J_FeNi: 9.55, J_NiNi: 19.0, crystals: 180429}
+      - {J_FeNi: 9.50, J_NiNi: 19.0, crystals: 179416, note: "values now in the example"}
+      - {J_FeNi: 10.51, J_NiNi: 23.0, crystals: 272374}
+      - {J_FeNi: 11.59, J_NiNi: 28.0, crystals: 444536, note: "near the dominance limit"}
+    refused: >
+      J(Fe-Ni) 30% below the estimate fails Fe dominance at every J(Ni-Ni) in range; 30% above
+      fails W(Fe,Ni) <= (W(Fe,Fe) + W(Ni,Ni)) / 2, the precondition of the variational stiffness
+      gate (and at J(Ni-Ni) = 23, dominance too). Geometric-mean values always satisfy both.
+    conclusions:
+      - "Every crystal valid with the placeholders stays valid (stiffness is monotone in each W)."
+      - "The answer depends strongly on J(Ni-Ni): 130k to 272k crystals across the estimate's range, mostly new 4-6 Ni compositions. DFT still matters."
+      - "If DFT gives W(Fe,Ni) above (W(Fe,Fe) + W(Ni,Ni)) / 2, the variational gate needs another bound before the example can run (not a physics limit)."
 
   - name: min_rho_rel
     values: {Bulk_0pct: 0.30, Comp_0_5pct: 0.55, Tens_0_5pct: 0.40}

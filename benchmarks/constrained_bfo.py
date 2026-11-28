@@ -60,6 +60,11 @@ def main():
     ap.add_argument("--enum")
     args = ap.parse_args()
 
+    # The couplings used for the numbers in benchmarks/README.md (the example's placeholders on
+    # 2026-11-27). The example now uses estimates that let ~17x more crystals through
+    bfo.PAIR_WEIGHT = np.array([[5.30, 2.20, 0, 0], [2.20, 1.50, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]) \
+        * np.outer(bfo.SPINS, bfo.SPINS)
+
     # Route 1
     t0 = time.perf_counter()
     sols, engine, _ = bfo.run(max_solutions=10**9, verbose=False)

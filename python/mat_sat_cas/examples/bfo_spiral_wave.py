@@ -21,9 +21,12 @@ docs/physics_dossier.yaml):
         CN8 value gives bulk t = 0.8886 and the Goldschmidt gate is a window RELATIVE to bulk
         (t >= 0.878, i.e. Delta t >= -0.011), not an absolute perovskite-stability criterion.
   - DEMO SURROGATES (replace with DFT+U four-state values or literature for real predictions):
-      * |J1(Fe-Ni)| = 2.2 meV, |J1(Ni-Ni)| = 1.5 meV (order-of-magnitude placeholders). Their SIGNS
-        matter: a ferromagnetic Fe-Ni bond, or Ni-Ni outweighing Fe-Ni, breaks the preconditions
-        of the conflict clauses; check_model_preconditions() then refuses to run.
+      * |J1(Ni-Ni)| = 19 meV, |J1(Fe-Ni)| = 9.5 meV: superexchange estimates, not DFT (derivation
+        and uncertainty, about +-30%, in docs/physics_dossier.yaml). J(Ni-Ni) scales NiO's measured
+        19 meV to BiFeO3's bond angle and length; J(Fe-Ni) is the geometric mean of the
+        sigma-path bond energies. A ferromagnetic Fe-Ni bond, Ni-Ni outweighing Fe-Ni, or
+        W(Fe,Ni) > (W(Fe,Fe) + W(Ni,Ni)) / 2 breaks the preconditions of the conflict clauses or
+        of the stiffness bound; check_model_preconditions() then refuses to run.
       * min_rho_rel per strain knob: placeholder exchange-stiffness floors, best read as a margin
         for long-range AFM order surviving dilution (bulk T_N ~ 640-650 K). They do NOT model
         cycloid unwinding: Gross et al. (2017) image an intact cycloid in BFO on DyScO3 at ~0.4%
@@ -56,8 +59,8 @@ import mat_sat_cas as msc
 SPINS = np.array([2.5, 1.0, 0.0, 0.0])  # Classical S
 J_MATRIX = np.array([
     # Fe3+   Ni2+   Ti4+   Zr4+
-    [5.30,  2.20,  0.00,  0.00],  # Fe3+: 5.30 meV [LIT Fishman 2017]; Fe-Ni 2.20 [SURROGATE]
-    [2.20,  1.50,  0.00,  0.00],  # Ni2+: Ni-Ni 1.50 [SURROGATE]
+    [5.30,  9.50,  0.00,  0.00],  # Fe3+: 5.30 meV [LIT Fishman 2017]; Fe-Ni 9.5 [ESTIMATE]
+    [9.50, 19.00,  0.00,  0.00],  # Ni2+: Ni-Ni 19.0 [ESTIMATE] (superexchange scaling; dossier)
     [0.00,  0.00,  0.00,  0.00],  # Ti4+ (3d0): no exchange
     [0.00,  0.00,  0.00,  0.00],  # Zr4+ (4d0): no exchange
 ], dtype=np.float64)

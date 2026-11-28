@@ -108,8 +108,12 @@ Ordered by dependency: each item only relies on items above it. Work top to bott
       optimised ARM64 kernels return wrong matrix products (pymatgen's supercell construction
       fails, without our module loaded); with OPENBLAS_CORETYPE=ARMV8 everything is correct, so
       the two Python suites were run that way. Found on the way: CaDiCaL's build needs `make`
-      even under Ninja; CMake now checks for it up front and the README lists it. Still
-      untested: macOS (Apple's libm), until the CI runs on GitHub
+      even under Ninja; CMake now checks for it up front and the README lists it.
+      GitHub CI (2026-11-28, github.com/xtroyjx-ai/mat-sat-cas): all four jobs pass on real
+      hardware, including macOS ARM64 (AppleClang 21, Homebrew Boost 1.92): 7/7 suites, the
+      interval suite included, so Apple's libm stays within kTranscUlps. Found on the way: the
+      macos-14 runner image is retired (now macos-latest), and Boost >= ~1.87 needs C++14, so the
+      bundled SymEngine is now built with -std=c++14 (it forced C++11)
 
 ## Phase 2 — Python layer
 - [x] 7. nanobind bindings (`-DMAT_SAT_CAS_BUILD_PYTHON=ON -DPython_EXECUTABLE=~/.venv/bin/python`),
@@ -156,12 +160,19 @@ Ordered by dependency: each item only relies on items above it. Work top to bott
       (Fishman 2017; was 4.50 meV mixing conventions, -15% on W(Fe-Fe)). The three literature
       conventions reproduce the same ~73 meV magnon bandwidth. J2, DMI, anisotropy omitted with
       reasons. Ledger: `docs/physics_dossier.yaml`. Effect: 4x2x2 now has 10,393 solutions (was 11,514)
-- [ ] 16. J1(Fe-Ni), J1(Ni-Ni) remain SURROGATE until four-state DFT+U (Song et al. 2019) in
+- [x] 16-pre. Couplings raised from placeholders (2.2, 1.5 meV) to superexchange ESTIMATES (2026-11-28):
+      J(Ni-Ni) = 19 meV (NiO's 19.0 meV scaled for BiFeO3's bond angle and length, range 15-23),
+      J(Fe-Ni) = 9.5 meV (geometric mean of the sigma-path bond energies), about +-30%. Derivation
+      and a full-enumeration sweep in the dossier: 10,393 -> 179,416 crystals (130k-272k across
+      the range), so DFT still matters. A J(Fe-Ni) 30% off either way fails a precondition (Fe
+      dominance, or the variational gate's W_ab <= (W_aa + W_bb) / 2). The 4x2x2 oracle comparison
+      in test_stiffness_oracle and benchmarks/constrained_bfo.py pin the old placeholders
+- [ ] 16. J1(Fe-Ni), J1(Ni-Ni) remain ESTIMATES until DFT+U: four-state (Song et al. 2019), or one
+      TB2J magnetic-force-theorem run (SIESTA, MACE/CHGNet-relaxed cell) for all three, in
       relaxed, charge-balanced R3c cells (e.g. Bi8Fe6NiTiO24, Bi8Fe4Ni2Ti2O24; never uncompensated
       Bi8Fe7NiO24) plus competing-phase / energy-above-hull checks. Expectation recorded in the
-      dossier: Fe-Ni AFM (half-filled eg on both ions), Ni-Ni likely 8-15 meV (NiO: 19.0 meV).
-      The real risk is Ni-Ni outweighing Fe-Ni: dominance needs J1(Fe-Ni) >= 0.4 J1(Ni-Ni), so with
-      the 2.2 meV placeholder any J1(Ni-Ni) > 5.5 meV breaks it
+      dossier: Fe-Ni AFM (half-filled eg on both ions).
+      The real risk is Ni-Ni outweighing Fe-Ni: dominance needs J1(Fe-Ni) >= 0.4 J1(Ni-Ni)
       Method checked against the Song et al. PDF (2026-11-27; four_state_method in the dossier):
       for Fe-Ni divide by 4 S_Fe S_Ni = 10, not Eq. 7's 4 S^2, or J(Fe-Ni) is off by 2.5x.
       `four_state_exchange()` in the example does this: feed it the four energies (in meV)

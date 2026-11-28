@@ -164,8 +164,14 @@ def main():
         "require_bipartite=False allows it (ferromagnetic models)")
     del eng322
 
-    # 2. Identical answers for Python, native, native + partial pruning
-    for cell_shape, cap in (((2, 2, 2), 100000), ((4, 2, 2), 100000)):
+    # 2. Identical answers for Python, native, native + partial pruning, compared as complete sets.
+    # 2x2x2 uses the example's couplings; 4x2x2 uses the 2026-11-27 placeholders (10,393 crystals in
+    # ~13 s), since the example's estimates give ~180,000 there, too slow for a test run per mutant
+    example_weight = bfo.PAIR_WEIGHT
+    placeholder_weight = np.array([[5.30, 2.20, 0, 0], [2.20, 1.50, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]) \
+        * np.outer(bfo.SPINS, bfo.SPINS)
+    for cell_shape, cap, weight in (((2, 2, 2), 10**9, example_weight), ((4, 2, 2), 10**9, placeholder_weight)):
+        bfo.PAIR_WEIGHT = weight
         results = {}
         for label, kwargs in (("python", dict(use_native=False)),
                               ("native", dict(use_native=True, prune_partial=False)),
@@ -182,6 +188,7 @@ def main():
         if "native+partial" in results:
             pruned = results["native+partial"][1].get("partial_pruned", 0)
             check(pruned > 0 or cell_shape == (2, 2, 2), f"{cell_shape} partial pruning active", f"{pruned} subtrees pruned")
+    bfo.PAIR_WEIGHT = example_weight
 
     if FAILURES:
         print(f"{len(FAILURES)} FAILED")
